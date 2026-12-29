@@ -7,17 +7,31 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>PARM: a concept for tokenizing parmesan</title>
   <meta name="description" content="PARM is a concept for selling real parmesan in 1 kg tokens while it ages. There is no PARM token to buy.">
+  <link rel="icon" href="site/icon.png">
   <link rel="stylesheet" href="site/css/site.css">
   <script type="module" src="site/js/main.js"></script>
-  <link rel="modulepreload" href="site/js/card.js">
+  <link rel="modulepreload" href="site/js/aisle.js">
+  <link rel="modulepreload" href="site/js/batch.js">
+  <link rel="modulepreload" href="site/js/bench.js">
+  <link rel="modulepreload" href="site/js/cabinet.js">
   <link rel="modulepreload" href="site/js/cheese.js">
+  <link rel="modulepreload" href="site/js/controls.js">
+  <link rel="modulepreload" href="site/js/door.js">
+  <link rel="modulepreload" href="site/js/goods.js">
+  <link rel="modulepreload" href="site/js/inspector.js">
   <link rel="modulepreload" href="site/js/letters.js">
   <link rel="modulepreload" href="site/js/opening.js">
   <link rel="modulepreload" href="site/js/paint.js">
   <link rel="modulepreload" href="site/js/pixels.js">
+  <link rel="modulepreload" href="site/js/prices.js">
   <link rel="modulepreload" href="site/js/rules.js">
   <link rel="modulepreload" href="site/js/scenery.js">
+  <link rel="modulepreload" href="site/js/screen.js">
+  <link rel="modulepreload" href="site/js/sound.js">
   <link rel="modulepreload" href="site/js/stage.js">
+  <link rel="modulepreload" href="site/js/story.js">
+  <link rel="modulepreload" href="site/js/theatre.js">
+  <link rel="modulepreload" href="site/js/vault.js">
 </head>
 <body>
   <header class="opening">
@@ -25,44 +39,37 @@
     <div class="title">
       <h1>PARM</h1>
       <p>The first token that gets better with age.</p>
-      <a class="button" href="#play">Open the vault</a>
+      <a class="button" href="#vault">Open the vault</a>
     </div>
     <p class="notice">1 token would be 1 kg of real parmesan.<br><strong>Concept only. There is no PARM token to buy.</strong></p>
+    <div class="room" role="region" aria-label="Inside the vault" hidden>
+      <p class="spoken" aria-live="polite"></p>
+      <div class="controls" tabindex="-1"></div>
+    </div>
   </header>
 
-  <main>
-    <section id="play" aria-labelledby="play-title">
-      <video controls playsinline preload="none" poster="media/cover.png" src="media/parm-pitch.mp4" aria-label="PARM pitch, 30 seconds, with captions on screen">
-        <a href="media/parm-pitch.mp4">Watch the 30-second pitch</a>
-      </video>
-      <div class="card">
-        <h2 id="play-title">What if you could own <strong>a piece of a parmesan wheel?</strong></h2>
-        <p>Parmesan usually sells for more as it ages, but the dairy has to wait to get paid. PARM would sell the cheese in 1 kg tokens while it is still ageing, so the dairy gets paid sooner.</p>
-      </div>
-    </section>
+  <!-- The same story as text, for when scripts are off. With them on, it is all inside the vault. -->
+  <main id="vault">
+    <video controls playsinline preload="none" poster="media/cover.png" src="media/parm-pitch.mp4" aria-label="PARM pitch, 30 seconds, with captions on screen">
+      <a href="media/parm-pitch.mp4">Watch the 30-second pitch</a>
+    </video>
 
-    <section class="card" id="how" aria-labelledby="how-title">
-      <h2 id="how-title">How it would work</h2>
-      <ol>
-        <li><strong>Tap.</strong> At 12 months, an inspector taps each wheel with a hammer and listens for cracks.</li>
-        <li><strong>Split.</strong> A wheel that passes weighs about 40 kg, so it becomes 40 tokens of 1 kg each.</li>
-        <li><strong>Sell.</strong> People buy as many tokens as they want, and the dairy gets paid.</li>
-        <li><strong>Age.</strong> The cheese stays in storage until it is 24 months old. Tokens can be sold on while it ages.</li>
-        <li><strong>Finish.</strong> At 24 months, holders claim their cheese or take a share of the sale.</li>
-      </ol>
-    </section>
+    <h2>What if you could own a piece of a parmesan wheel?</h2>
+    <p>Parmesan usually sells for more as it ages, but the dairy has to wait to get paid. PARM would sell the cheese in 1 kg tokens while it is still ageing, so the dairy gets paid sooner.</p>
 
-    <section class="card" id="batch" aria-labelledby="batch-title">
-      <h2 id="batch-title">What a batch could look like</h2>
-      <p>Before anyone buys, they should be able to check every wheel behind the tokens: what it weighs, how it did in the hammer test and where it is stored.</p>
-    </section>
+    <h2>How it would work</h2>
+    <ol>
+      <li><strong>Tap.</strong> At 12 months, an inspector taps each wheel with a hammer and listens for cracks.</li>
+      <li><strong>Split.</strong> A wheel that passes weighs about 40 kg, so it becomes 40 tokens of 1 kg each.</li>
+      <li><strong>Sell.</strong> People buy as many tokens as they want, and the dairy gets paid.</li>
+      <li><strong>Age.</strong> The cheese stays in storage until it is 24 months old. Tokens can be sold on while it ages.</li>
+      <li><strong>Finish.</strong> At 24 months, holders claim their cheese or take a share of the sale.</li>
+    </ol>
 
-    <section class="card" id="prices" aria-labelledby="prices-title">
-      <h2 id="prices-title">Where the prices come from</h2>
-      <p>In the week of 30 November 2026, parmesan sold wholesale in Milan for about €15.60 per kg at 12 months and €18.93 per kg at 24 months, without VAT.</p>
-      <p>Both prices are from the same week. They show what older cheese sells for today, not what a wheel bought today will be worth in a year. Storage, fees and the weight cheese loses as it dries are not included, and prices can fall.</p>
-      <p><a href="https://github.com/TheGoatedDev-Sol/parm/blob/main/docs/SOURCES.md">See every source</a></p>
-    </section>
+    <h2>Where the prices come from</h2>
+    <p>In the week of 30 November 2026, parmesan sold wholesale in Milan for about €15.60 per kg at 12 months and €18.93 per kg at 24 months, without VAT.</p>
+    <p>Both prices are from the same week. They show what older cheese sells for today, not what a wheel bought today will be worth in a year. Storage, fees and the weight cheese loses as it dries are not included, and prices can fall.</p>
+    <p><a href="https://github.com/TheGoatedDev-Sol/parm/blob/main/docs/SOURCES.md">See every source</a></p>
   </main>
 
   <footer>

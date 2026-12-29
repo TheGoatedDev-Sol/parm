@@ -1,76 +1,178 @@
-import { coverWithSnow } from "./card.js";
+// Runs the page: the opening screen, and the vault behind it.
+
+import { createControls } from "./controls.js";
 import { createOpening } from "./opening.js";
 import { createNight } from "./scenery.js";
-import { createStage } from "./stage.js";
+import { STOPS, divide } from "./screen.js";
+import { createSound } from "./sound.js";
+import { createStage, fitPixels, fitVault } from "./stage.js";
+import { createVault } from "./vault.js";
 
 const FRAME_MS = 1000 / 30;
+const INSIDE = "#vault";
+const THEATRE = STOPS.indexOf("Watch");
 
 const page = document.documentElement;
-const cards = document.querySelectorAll(".card");
 const header = document.querySelector(".opening");
 const heading = header.querySelector("h1");
 const notice = header.querySelector(".notice");
+const door = header.querySelector(".button");
+const room = header.querySelector(".room");
+const spoken = header.querySelector(".spoken");
 const video = document.querySelector("video");
 const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const stage = createStage(header, header.querySelector("canvas"));
-const opening = createOpening();
 
-let night;
-let nightSize = "";
-let startedAt = null;
-let lastFrame = -Infinity;
-let lastLayout = "";
+function start() {
+  const opening = createOpening();
+  const sound = createSound(window.AudioContext);
+  const vault = createVault({ sound, calm: lessMotion.matches });
+  const controls = createControls(room.querySelector(".controls"), {
+    press: (id) => (id === "leave" ? leave() : change(() => vault.press(id, view(), clock()))),
+    slide: (id, value) => change(() => vault.slide(id, value, clock())),
+    hover: (id) => change(() => (hovered = id)),
+  });
 
-function draw(time, nameY) {
-  const { picture } = stage;
-  const sceneTime = lessMotion.matches ? 0 : time;
-  const openingTime = lessMotion.matches ? Infinity : time;
-  const nameX = Math.floor(picture.width / 2);
-  night.drawSky(picture, sceneTime);
-  opening.drawMoon(picture, openingTime, nameX, nameY);
-  night.drawLand(picture, sceneTime);
-  night.drawSnow(picture, sceneTime);
-  opening.drawName(picture, openingTime, nameX, nameY);
-  stage.show();
-}
+  let night;
+  let nightSize = "";
+  let startedAt = null;
+  let lastFrame = -Infinity;
+  let lastLayout = "";
+  let lastControls = "";
+  let hovered = null;
+  let mouse = 0;
+  let isStale = true;
+  let isFilmOn = false;
 
-function frame(now) {
-  requestAnimationFrame(frame);
-  startedAt ??= now;
-  const resized = stage.fit();
-  if (resized) {
-    page.style.setProperty("--pixel", `${stage.pixelSize}px`);
-    coverWithSnow(cards, stage.pixelSize);
+  const clock = () => performance.now() / 1000;
+  const view = () => divide(stage.picture.width, stage.picture.height);
+
+  // Does something that could change the picture, and makes sure it is drawn again.
+  function change(action) {
+    action();
+    isStale = true;
   }
-  if (header.getBoundingClientRect().bottom <= 0) return;
 
-  // The words decide where the art goes, so their places are measured every time.
-  const nameY = Math.round((heading.offsetTop + heading.offsetHeight / 2) / stage.pixelSize);
-  const depth = Math.ceil(notice.offsetHeight / stage.pixelSize);
-  const { width, height } = stage.picture;
-  const layout = [stage.pixelSize, width, height, depth, nameY, lessMotion.matches].join();
-  const due = !lessMotion.matches && now - lastFrame >= FRAME_MS - 1;
-  if (layout === lastLayout && !due) return;
-
-  const size = [width, height, depth].join();
-  if (size !== nightSize) {
-    night = createNight(width, height, depth);
-    nightSize = size;
+  // The words on the opening decide where its art goes, so their places are measured every time.
+  function measure() {
+    return {
+      nameY: Math.round((heading.offsetTop + heading.offsetHeight / 2) / stage.pixelSize),
+      depth: Math.ceil(notice.offsetHeight / stage.pixelSize),
+    };
   }
-  lastLayout = layout;
-  lastFrame = now;
-  draw((now - startedAt) / 1000, nameY);
-}
 
-if (stage) {
+  function drawOpening(picture, seconds, { nameY, depth }) {
+    const { width, height } = picture;
+    const size = [width, height, depth].join();
+    if (size !== nightSize) {
+      night = createNight(width, height, depth);
+      nightSize = size;
+    }
+    const sceneTime = lessMotion.matches ? 0 : seconds;
+    const openingTime = lessMotion.matches ? Infinity : seconds;
+    const nameX = Math.floor(width / 2);
+    night.drawSky(picture, sceneTime);
+    opening.drawMoon(picture, openingTime, nameX, nameY);
+    night.drawLand(picture, sceneTime);
+    night.drawSnow(picture, sceneTime);
+    opening.drawName(picture, openingTime, nameX, nameY);
+  }
+
+  // Lays the video exactly over the screen in the theatre, and plays it once the curtains are open.
+  function showFilm(now) {
+    // It starts loading as you walk up, so it is ready when the curtains open.
+    if (vault.inside && vault.stop === THEATRE && video.preload !== "auto") video.preload = "auto";
+    const box = vault.film(view(), now);
+    if (box) {
+      for (const [side, value] of [["left", box.x], ["top", box.y], ["width", box.width], ["height", box.height]]) {
+        video.style[side] = `${value * stage.pixelSize}px`;
+      }
+    }
+    if (isFilmOn === (box !== null)) return;
+    isFilmOn = box !== null;
+    video.hidden = !isFilmOn;
+    if (!isFilmOn) return video.pause();
+    video.muted = !sound.on;
+    video.currentTime = 0;
+    // If the browser won't start it, the video's own play button is there.
+    video.play().catch(() => {});
+  }
+
+  function showControls(now) {
+    const key = [vault.version(now), stage.pixelSize, stage.picture.width, stage.picture.height].join();
+    if (key === lastControls) return;
+    lastControls = key;
+    controls.show(vault.controls(view(), now), stage.pixelSize);
+    const words = vault.words(now);
+    if (spoken.textContent !== words) spoken.textContent = words;
+    isStale = true;
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    startedAt ??= now;
+    if (stage.fit(vault.inside ? fitVault : fitPixels)) {
+      page.style.setProperty("--pixel", `${stage.pixelSize}px`);
+      isStale = true;
+    }
+    if (vault.calm !== lessMotion.matches) change(() => (vault.calm = lessMotion.matches));
+    const seconds = clock();
+    showControls(seconds);
+    showFilm(seconds);
+
+    const places = vault.inside ? null : measure();
+    const layout = places ? [places.nameY, places.depth].join() : "";
+    const isDue = vault.isAnimating() && now - lastFrame >= FRAME_MS - 1;
+    if (!isStale && !isDue && layout === lastLayout) return;
+    isStale = false;
+    lastFrame = now;
+    lastLayout = layout;
+    vault.draw(stage.picture, seconds, (picture) => drawOpening(picture, (now - startedAt) / 1000, places), { hovered, mouse });
+    stage.show();
+  }
+
+  // Whether you are inside is kept in the address, so the browser's Back button closes the vault.
+  function follow(quickly) {
+    const inside = window.location.hash === INSIDE;
+    if (inside === vault.inside) return;
+    change(() => (inside ? vault.enter(clock(), quickly) : vault.leave()));
+    header.classList.toggle("inside", inside);
+    room.hidden = !inside;
+    (inside ? room.querySelector(".controls") : door).focus({ preventScroll: true });
+  }
+
+  function leave() {
+    if (window.history.state?.opened) return window.history.back();
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    follow(true);
+  }
+
+  door.addEventListener("click", (event) => {
+    event.preventDefault();
+    window.history.pushState({ opened: true }, "", INSIDE);
+    follow(false);
+  });
+  window.addEventListener("popstate", () => follow(true));
+  window.addEventListener("hashchange", () => follow(true));
+
+  window.addEventListener("keydown", (event) => {
+    if (!vault.inside || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "Escape") leave();
+    if (["VIDEO", "INPUT"].includes(event.target.tagName)) return;
+    const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (way) change(() => vault.walkTo(vault.stop + way, clock()));
+  });
+  header.addEventListener("pointermove", (event) => {
+    mouse = event.pointerType === "touch" ? 0 : (event.clientX / header.clientWidth - 0.5) * 2;
+  });
+  video.addEventListener("ended", () => change(() => vault.endVideo(clock())));
+
+  // Without scripts the video is part of the text below. With them it belongs in the theatre.
+  video.hidden = true;
+  room.insertBefore(video, room.querySelector(".controls"));
   header.classList.add("drawn");
+  follow(true);
   requestAnimationFrame(frame);
-  // Bigger text can change a card's width without changing the size of the window.
-  const watcher = new ResizeObserver(() => coverWithSnow(cards, stage.pixelSize));
-  cards.forEach((card) => watcher.observe(card));
 }
 
-// The pitch starts with the vault opening, so the button plays it. If the browser says no, it stays paused.
-header.querySelector(".button").addEventListener("click", () => {
-  video.play().catch(() => {});
-});
+if (stage) start();

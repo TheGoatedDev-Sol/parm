@@ -3,177 +3,310 @@ import { test } from "node:test";
 import { createOpening } from "../site/js/opening.js";
 import { createPicture } from "../site/js/pixels.js";
 import { createNight } from "../site/js/scenery.js";
+import { FakeElement, createPage } from "./page.js";
 
 let copies = 0;
 
 // Just enough of a browser to run the whole page script. Each call starts a fresh page.
-async function openPage({ calm = false, canvasWorks = true, playWorks = true } = {}) {
-  let next;
-  let shown = 0;
-  let picture;
-  let clicked;
-  const watched = [];
-  const context = {
-    createImageData: (width, height) => (picture = { width, height, data: new Uint8ClampedArray(width * height * 4) }),
-    putImageData: () => shown++,
+async function openPage({ calm = false, canvasWorks = true, playWorks = true, hash = "", width = 1280, height = 720 } = {}) {
+  const page = createPage();
+  const it = { shown: 0, picture: null, now: 5000, plays: 0, backs: 0 };
+  const make = (tag, parent, more) => {
+    const element = Object.assign(page.createElement(tag), { tagName: tag.toUpperCase(), ...more });
+    parent.append(element);
+    return element;
   };
-  const card = { offsetWidth: 720, snow: null, querySelector: () => card.snow, prepend: (canvas) => (card.snow = canvas) };
-  const heading = { offsetTop: 260, offsetHeight: 160 };
-  const notice = { offsetHeight: 120 };
+  const header = make("header", page.body, { clientWidth: width, clientHeight: height });
   const parts = {
-    h1: heading,
-    ".notice": notice,
-    canvas: { style: {}, getContext: () => (canvasWorks ? context : null) },
-    ".button": { addEventListener: (_, listener) => (clicked = listener) },
+    canvas: make("canvas", header, {
+      getContext: () =>
+        canvasWorks && {
+          createImageData: (w, h) => (it.picture = { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+          putImageData: () => it.shown++,
+        },
+    }),
+    h1: make("h1", header, { offsetTop: 260, offsetHeight: 160 }),
+    ".notice": make("p", header, { offsetHeight: 120 }),
+    ".button": make("a", header),
+    ".room": make("div", header, { hidden: true }),
   };
-  const header = {
-    clientWidth: 1280,
-    clientHeight: 720,
-    bottom: 720,
-    classes: [],
-    classList: { add: (name) => header.classes.push(name) },
-    getBoundingClientRect: () => ({ bottom: header.bottom }),
-    querySelector: (selector) => parts[selector],
-  };
-  const motion = { matches: calm };
-  const styles = {};
-  let plays = 0;
-  const video = { play: () => (plays++, playWorks ? Promise.resolve() : Promise.reject(new Error("not allowed"))) };
-  const spareContext = { createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }), putImageData() {} };
-  Object.assign(globalThis, {
-    window: { devicePixelRatio: 1, matchMedia: () => motion },
-    document: {
-      documentElement: { style: { setProperty: (name, value) => (styles[name] = value) } },
-      querySelector: (selector) => ({ ".opening": header, video })[selector],
-      querySelectorAll: () => [card],
-      createElement: () => ({ style: {}, setAttribute() {}, getContext: () => spareContext }),
+  parts[".spoken"] = make("p", parts[".room"]);
+  const controls = make("div", parts[".room"]);
+  header.querySelector = (selector) => parts[selector];
+  parts[".room"].querySelector = () => controls;
+  const video = make("video", page.body, {
+    preload: "none",
+    paused: true,
+    play: () => {
+      it.plays++;
+      video.paused = false;
+      return playWorks ? Promise.resolve() : Promise.reject(new Error("not allowed"));
     },
-    requestAnimationFrame: (callback) => (next = callback),
-    ResizeObserver: class {
-      constructor(callback) {
-        this.callback = callback;
-      }
-      observe(element) {
-        watched.push([element, this.callback]);
-      }
+    pause: () => (video.paused = true),
+  });
+
+  // The window stands around the page, so events that nobody stops end up there.
+  const root = new FakeElement("window", page);
+  root.append(page.body);
+  const motion = { matches: calm };
+  const history = [{ state: null, hash }];
+  const location = { pathname: "/parm/", search: "", get hash() { return history.at(-1).hash; } };
+  const hashOf = (url) => (url.includes("#") ? url.slice(url.indexOf("#")) : "");
+  Object.assign(root, {
+    devicePixelRatio: 1,
+    AudioContext: undefined,
+    matchMedia: () => motion,
+    location,
+    history: {
+      get state() {
+        return history.at(-1).state;
+      },
+      pushState: (state, _, url) => history.push({ state, hash: hashOf(url) }),
+      replaceState: (state, _, url) => (history[history.length - 1] = { state, hash: hashOf(url) }),
+      back: () => {
+        it.backs++;
+        history.pop();
+        root.send("popstate");
+      },
     },
   });
-  await import(`../site/js/main.js?copy=${copies++}`);
-  let now = 5000;
-  return {
-    header, heading, notice, motion, card, styles, watched,
-    click: () => clicked(),
-    plays: () => plays,
-    running: () => next !== undefined,
-    snapshot: () => Buffer.from(picture.data).toString("base64"),
-    // Runs the page for a while on a 60 Hz screen and returns how many times it drew.
-    run(seconds) {
-      const before = shown;
-      for (let i = 0; i < Math.round(seconds * 60); i++) next((now += 1000 / 60));
-      return shown - before;
+  page.documentElement = page.createElement("html");
+  page.querySelector = (selector) => ({ ".opening": header, video })[selector];
+  let next;
+  Object.assign(globalThis, { window: root, document: page, requestAnimationFrame: (callback) => (next = callback) });
+  Object.defineProperty(globalThis, "performance", { value: { now: () => it.now }, configurable: true, writable: true });
+  await import(`../site/js/main.js?copy=${++copies}`);
+
+  const find = (id) => controls.children.find((element) => element.dataset.id === id);
+  return Object.assign(it, {
+    page, header, parts, controls, video, motion, location, root, find,
+    started: next !== undefined,
+    frame(wait = 34) {
+      it.now += wait;
+      next?.(it.now);
     },
-  };
+    run(seconds) {
+      for (let i = 0; i < seconds * 10; i++) it.frame(100);
+    },
+    press(id) {
+      assert.ok(find(id), `there is no ${id} button`);
+      find(id).send("click");
+      it.frame();
+    },
+    open() {
+      parts[".button"].send("click");
+      it.run(6);
+    },
+    key: (key, more) => (page.activeElement ?? page.body).send("keydown", { key, ...more }),
+    words: () => parts[".spoken"].textContent,
+    pixels: () => new Uint32Array(it.picture.data.buffer),
+  });
 }
 
-test("the scene is drawn about 30 times a second, whatever the screen can do", async () => {
-  const page = await openPage();
-  assert.deepEqual(page.header.classes, ["drawn"]);
-  const drawn = page.run(2);
-  assert.ok(drawn >= 58 && drawn <= 62, `${drawn} times in 2 seconds`);
-  assert.equal(page.styles["--pixel"], "4px");
-});
-
-test("nothing is drawn while the scene is off screen, and it carries on afterwards", async () => {
-  const page = await openPage();
-  page.run(1);
-  page.header.bottom = -10;
-  assert.equal(page.run(1), 0);
-  page.header.bottom = 40;
-  assert.ok(page.run(1) > 25);
-});
-
-test("with less motion the finished scene is drawn once and stays still", async () => {
-  const page = await openPage({ calm: true });
-  assert.equal(page.run(3), 1);
-  const finished = page.snapshot();
-  const moving = await openPage();
-  moving.run(0.5);
-  assert.notEqual(moving.snapshot(), finished);
-});
-
-// Draws the 1280x720 page by hand: 4 screen pixels to an art pixel, the name in the middle of its heading.
-function byHand(sceneTime, openingTime) {
-  const picture = createPicture(320, 180);
-  const night = createNight(320, 180, 30);
+test("the finished opening is drawn exactly around the words", async () => {
+  const it = await openPage({ calm: true });
+  it.frame();
+  const { width, height } = it.picture;
+  assert.deepEqual([width, height, it.page.documentElement.style["--pixel"]], [320, 180, "4px"]);
+  const expected = createPicture(width, height);
+  const night = createNight(width, height, 30);
   const opening = createOpening();
-  night.drawSky(picture, sceneTime);
-  opening.drawMoon(picture, openingTime, 160, 85);
-  night.drawLand(picture, sceneTime);
-  night.drawSnow(picture, sceneTime);
-  opening.drawName(picture, openingTime, 160, 85);
-  return Buffer.from(picture.pixels.buffer).toString("base64");
-}
-
-test("the page shows the right moment, in the right place", async () => {
-  const page = await openPage();
-  page.run(1 / 60);
-  assert.equal(page.snapshot(), byHand(0, 0));
-  page.run(1.2);
-  assert.equal(page.snapshot(), byHand(1.2, 1.2));
-  const calm = await openPage({ calm: true });
-  calm.run(0.1);
-  assert.equal(calm.snapshot(), byHand(0, Infinity));
+  night.drawSky(expected, 0);
+  opening.drawMoon(expected, Infinity, 160, 85);
+  night.drawLand(expected, 0);
+  night.drawSnow(expected, 0);
+  opening.drawName(expected, Infinity, 160, 85);
+  assert.deepEqual(it.pixels(), expected.pixels);
 });
 
-test("asking for less motion halfway through the opening still finishes it", async () => {
-  const calm = await openPage({ calm: true });
-  calm.run(0.1);
-  const finished = calm.snapshot();
-  const page = await openPage();
-  page.run(0.5);
-  page.motion.matches = true;
-  assert.equal(page.run(1), 1);
-  assert.equal(page.snapshot(), finished);
+test("the page starts with only the opening, and the video put away", async () => {
+  const it = await openPage();
+  it.frame();
+  assert.ok(it.header.classes.has("drawn") && !it.header.classes.has("inside"));
+  assert.ok(it.parts[".room"].hidden && it.video.hidden);
+  assert.equal(it.video.parent, it.parts[".room"]);
+  assert.equal(it.controls.children.length, 0);
+  assert.equal(it.page.activeElement, it.page.body);
 });
 
-test("the art follows the words when they move, even with less motion", async () => {
-  const page = await openPage({ calm: true });
-  page.run(0.1);
-  const before = page.snapshot();
-  page.heading.offsetTop += 40;
-  assert.equal(page.run(0.5), 1);
-  const moved = page.snapshot();
-  assert.notEqual(moved, before);
-  page.notice.offsetHeight += 80;
-  assert.equal(page.run(0.5), 1);
-  assert.notEqual(page.snapshot(), moved);
+test("without a canvas the text version of the page is left alone", async () => {
+  const it = await openPage({ canvasWorks: false });
+  assert.equal(it.started, false);
+  assert.equal(it.header.classes.size, 0);
+  assert.equal(it.video.hidden, false);
+  assert.equal(it.parts[".button"].send("click").prevented, false);
 });
 
-test("snow is as wide as its card, even when only the card changes size", async () => {
-  const page = await openPage();
-  page.run(0.1);
-  assert.equal(page.card.snow.width, 182);
-  const [[element, resized]] = page.watched;
-  assert.equal(element, page.card);
-  page.card.offsetWidth = 400;
-  resized();
-  assert.equal(page.card.snow.width, 102);
+test("the opening is drawn at most 30 times a second", async () => {
+  const it = await openPage();
+  for (let i = 0; i < 60; i++) it.frame(1000 / 60);
+  assert.ok(it.shown >= 29 && it.shown <= 32, `drawn ${it.shown} times`);
 });
 
-test("without a canvas, the plain page is left as it is", async () => {
-  const page = await openPage({ canvasWorks: false });
-  assert.deepEqual(page.header.classes, []);
-  assert.equal(page.running(), false);
-  assert.equal(page.card.snow, null);
-  page.click();
-  assert.equal(page.plays(), 1);
+test("with less motion the opening is drawn once, and again only when something changes", async () => {
+  const it = await openPage({ calm: true });
+  it.run(2);
+  const before = it.shown;
+  it.run(2);
+  assert.equal(it.shown, before);
+  it.parts.h1.offsetTop += 40;
+  it.frame();
+  assert.equal(it.shown, before + 1);
+  it.header.clientWidth = 900;
+  it.frame();
+  assert.equal(it.shown, before + 2);
 });
 
-test("the button plays the pitch, and a browser that says no doesn't cause an error", async () => {
-  for (const playWorks of [true, false]) {
-    const page = await openPage({ playWorks });
-    page.click();
-    await new Promise((resolve) => setImmediate(resolve));
-    assert.equal(page.plays(), 1);
+test("the door opens the vault, and the first wheel gets the focus", async () => {
+  const it = await openPage();
+  it.frame();
+  assert.equal(it.parts[".button"].send("click").prevented, true);
+  it.frame();
+  assert.equal(it.location.hash, "#vault");
+  assert.ok(it.header.classes.has("inside") && !it.parts[".room"].hidden);
+  assert.equal(it.page.activeElement, it.controls);
+  it.run(1);
+  assert.equal(it.page.activeElement, it.find("skip"));
+  it.run(5);
+  assert.match(it.page.activeElement.dataset.id, /^wheel-/);
+  assert.match(it.words(), /Pick a wheel/);
+});
+
+test("a link straight to the vault skips the door, and leaving stays on the page", async () => {
+  const it = await openPage({ hash: "#vault" });
+  it.frame();
+  assert.match(it.words(), /Pick a wheel/);
+  it.press("leave");
+  assert.deepEqual([it.location.hash, it.backs, it.parts[".room"].hidden], ["", 0, true]);
+});
+
+test("PARM, Escape and the Back button all lead back to the opening", async () => {
+  for (const way of [(it) => it.press("leave"), (it) => it.key("Escape"), () => window.history.back()]) {
+    const it = await openPage();
+    it.open();
+    way(it);
+    it.frame();
+    assert.deepEqual([it.location.hash, it.backs, it.parts[".room"].hidden], ["", 1, true]);
+    assert.ok(!it.header.classes.has("inside"));
+    assert.equal(it.page.activeElement, it.parts[".button"]);
+    it.open();
+    assert.ok(it.find("next"), "the vault should open again");
   }
+});
+
+test("arrow keys walk through the vault, but not out of a slider or with other keys held", async () => {
+  const it = await openPage({ hash: "#vault" });
+  it.frame();
+  const stop = () => it.controls.children.find((element) => element.getAttribute("aria-current")).dataset.id;
+  it.key("ArrowRight");
+  it.run(2);
+  assert.equal(stop(), "stop-1");
+  it.key("ArrowRight", { altKey: true });
+  it.root.send("keydown", { key: "ArrowRight", target: { tagName: "INPUT" } });
+  it.root.send("keydown", { key: "ArrowRight", target: { tagName: "VIDEO" } });
+  it.run(2);
+  assert.equal(stop(), "stop-1");
+  it.key("ArrowLeft");
+  it.run(2);
+  assert.equal(stop(), "stop-0");
+});
+
+test("keys do nothing before the vault is open", async () => {
+  const it = await openPage();
+  it.frame();
+  it.key("ArrowRight");
+  it.key("Escape");
+  it.frame();
+  assert.equal(it.backs, 0);
+  assert.equal(it.controls.children.length, 0);
+});
+
+test("the video plays over the theatre's screen, and stops when you leave it", async () => {
+  const it = await openPage({ hash: "#vault" });
+  it.frame();
+  assert.equal(it.video.preload, "none");
+  it.press("stop-1");
+  assert.equal(it.video.preload, "auto");
+  it.run(2);
+  it.press("curtain");
+  assert.equal(it.plays, 0);
+  it.run(1.2);
+  assert.deepEqual([it.plays, it.video.hidden, it.video.muted, it.video.currentTime], [1, false, false, 0]);
+  assert.match(it.video.style.width, /^\d+px$/);
+  it.press("next");
+  assert.deepEqual([it.video.hidden, it.video.paused], [true, true]);
+});
+
+test("the curtain closes after the video, and a muted vault plays it muted", async () => {
+  const it = await openPage({ hash: "#vault" });
+  it.frame();
+  it.press("sound");
+  it.press("stop-1");
+  it.run(2);
+  it.press("curtain");
+  it.run(1.2);
+  assert.equal(it.video.muted, true);
+  it.video.send("ended");
+  it.run(1.2);
+  assert.equal(it.video.hidden, true);
+  assert.equal(it.find("curtain").getAttribute("aria-label"), "Raise the curtain");
+});
+
+test("a browser that won't start the video causes no error", async () => {
+  const it = await openPage({ hash: "#vault", playWorks: false });
+  it.frame();
+  it.press("stop-1");
+  it.run(2);
+  it.press("curtain");
+  it.run(1.2);
+  await new Promise((done) => setImmediate(done));
+  assert.equal(it.video.hidden, false);
+});
+
+test("inside, less motion means nothing is drawn until you do something", async () => {
+  const it = await openPage({ hash: "#vault", calm: true });
+  it.run(2);
+  const before = it.shown;
+  it.run(2);
+  assert.equal(it.shown, before);
+  const wheel = it.controls.children.find(({ dataset }) => dataset.id.startsWith("wheel-"));
+  wheel.send("pointerenter", { pointerType: "mouse" });
+  it.frame();
+  assert.equal(it.shown, before + 1);
+});
+
+test("turning on less motion while the page is open takes effect right away", async () => {
+  const it = await openPage();
+  it.frame();
+  it.parts[".button"].send("click");
+  it.frame();
+  it.motion.matches = true;
+  it.frame();
+  it.frame();
+  assert.match(it.words(), /Pick a wheel/);
+});
+
+test("the art follows the mouse, but not a finger", async () => {
+  const it = await openPage({ hash: "#vault" });
+  it.run(1);
+  const view = (clientX, pointerType) => {
+    it.header.send("pointermove", { clientX, pointerType });
+    it.run(2);
+    return it.pixels().slice(320 * 30, 320 * 60);
+  };
+  const middle = view(640, "mouse");
+  const moved = (pixels) => pixels.reduce((count, color, i) => count + (color !== middle[i] ? 1 : 0), 0);
+  assert.ok(moved(view(1280, "mouse")) > 2000);
+  assert.ok(moved(view(1280, "touch")) < 1500);
+});
+
+test("the buttons follow when the window changes size", async () => {
+  const it = await openPage({ hash: "#vault" });
+  it.frame();
+  const before = it.find("sound").style.left;
+  Object.assign(it.header, { clientWidth: 390, clientHeight: 844 });
+  it.root.devicePixelRatio = 3;
+  it.frame();
+  assert.deepEqual([it.picture.width, it.picture.height], [195, 422]);
+  assert.notEqual(it.find("sound").style.left, before);
 });

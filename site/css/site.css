@@ -24,63 +24,29 @@ body {
   font: 1.0625rem/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* The text version of the page, for when scripts are off. */
 main,
 footer {
   max-width: 45em;
   margin: 0 auto;
   padding: 2rem 1.25rem;
-  font-size: clamp(1.0625rem, 4.25 * var(--pixel), 1.375rem);
 }
 
-main {
-  display: grid;
-  gap: calc(2.5rem + 5 * var(--pixel));
-}
-
-.card {
-  position: relative;
-  width: 100%;
-  width: round(down, 100%, var(--pixel));
-  margin: 0 auto;
-  padding: calc(1rem + 3 * var(--pixel)) clamp(1.25rem, 5vw, 2.25rem) 1.25rem;
-  background: var(--ink);
-  box-shadow:
-    0 var(--pixel) var(--edge), calc(-1 * var(--pixel)) 0 var(--edge), var(--pixel) 0 var(--edge);
-}
-
-.card h2 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(1.375rem, 4.5vw, 1.75em);
+h2 {
+  margin: 2rem 0 0.75rem;
   line-height: 1.25;
-  text-wrap: balance;
 }
 
-.card h2 strong {
-  display: inline-block;
+video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
-.card p,
-.card ol {
-  margin: 0.75rem 0;
-}
-
-.card ol {
-  display: grid;
-  gap: 0.6rem;
-  padding-left: 1.5rem;
-}
-
-.card strong,
-.card li::marker {
-  color: var(--gold);
-  font-weight: 700;
-}
-
-.snow {
-  position: absolute;
-  max-width: none;
-  image-rendering: pixelated;
-  pointer-events: none;
+.drawn ~ main,
+.drawn ~ footer {
+  display: none;
 }
 
 .opening {
@@ -191,8 +157,7 @@ main {
     forced-color-adjust: none;
   }
 
-  .button,
-  .card {
+  .button {
     border: 2px solid;
   }
 }
@@ -237,14 +202,82 @@ a {
   outline-offset: 3px;
 }
 
-#play {
-  scroll-margin-top: 1.5rem;
+/* Inside the vault everything is drawn on the canvas, with real but see-through buttons on top. */
+.inside .title,
+.inside .notice {
+  visibility: hidden;
 }
 
-video {
-  display: block;
-  margin-bottom: calc(3 * var(--pixel));
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
+.room {
+  position: absolute;
+  inset: 0;
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.controls:focus {
+  outline: none;
+}
+
+.control {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.control:disabled {
+  cursor: default;
+}
+
+.control:focus-visible {
+  outline: var(--pixel) solid var(--snow);
+  outline-offset: 0;
+  box-shadow: 0 0 0 calc(2 * var(--pixel)) var(--ink);
+}
+
+/* The drawn knob is 16 art pixels wide, and the real one has to be too, or dragging would drift. */
+input.control {
+  appearance: none;
+  touch-action: none;
+}
+
+input.control::-webkit-slider-runnable-track {
+  height: 100%;
+}
+
+input.control::-webkit-slider-thumb {
+  appearance: none;
+  width: calc(16 * var(--pixel));
+  height: 100%;
+}
+
+input.control::-moz-range-track {
+  background: none;
+}
+
+input.control::-moz-range-thumb {
+  width: calc(16 * var(--pixel));
+  height: 100%;
+  border: 0;
+  background: none;
+}
+
+.room video {
+  position: absolute;
+}
+
+[hidden] {
+  display: none !important;
 }
