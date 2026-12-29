@@ -83,5 +83,5 @@ test("the story looks the way it did when it was approved", () => {
     return all.digest("hex").slice(0, 16);
   });
   assert.equal(prints[0], "e70ec7003b2c9642");
-  assert.equal(prints[1], "1a70b34468e468c1");
+  assert.equal(prints[1], "2ebceff3c315dbe6");
 });

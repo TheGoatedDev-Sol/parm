@@ -76,7 +76,7 @@ export function drawText(picture, x, y, text, color, { size = 1, align = "middle
 }
 
 /** Breaks text into lines that fit the width. A word that is too long gets a line to itself. */
-export function wrapText(text, width) {
+function fillLines(text, width) {
   const lines = [];
   for (const word of text.split(" ")) {
     const longer = lines.length > 0 ? `${lines.at(-1)} ${word}` : word;
@@ -84,4 +84,12 @@ export function wrapText(text, width) {
     else lines.push(word);
   }
   return lines;
+}
+
+/** Breaks text into as few lines as fit, and makes them about as long as each other, so no word is left alone. */
+export function wrapText(text, width) {
+  const { length } = fillLines(text, width);
+  let narrow = width;
+  while (narrow > 1 && fillLines(text, narrow - 1).length === length) narrow--;
+  return fillLines(text, narrow);
 }

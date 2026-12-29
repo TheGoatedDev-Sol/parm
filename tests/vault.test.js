@@ -386,5 +386,5 @@ test("the still pictures on a phone look the way they did when they were approve
     act(() => it.vault.press("curtain", view, it.now));
   });
   act(() => it.vault.leave());
-  assert.equal(film.digest("hex").slice(0, 16), "0b7bea2cc4c23910");
+  assert.equal(film.digest("hex").slice(0, 16), "5897d0543ee1f183");
 });

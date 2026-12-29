@@ -304,7 +304,8 @@ function drawTap(picture, { game, spot, since }, view, layout, controls, hovered
 function drawSign(picture, view, layout, title, note, color) {
   const { wheelX, wheelY, size } = layout;
   const width = 68;
-  const x = view.tall ? view.width - width - 6 : wheelX + size.radiusX + 18;
+  // On a wide screen the button for walking on is at the same height, so the tag stays clear of it.
+  const x = view.tall ? view.width - width - 6 : Math.min(wheelX + size.radiusX + 18, view.width - width - 21);
   const y = view.tall ? Math.max(view.bar + 34, wheelY - 64) : wheelY - 28;
   drawTag(picture, x, y, width, 31, wheelX + Math.round(size.radiusX * 0.62), wheelY - 2);
   const large = textWidth(title, 2) <= width - 4;

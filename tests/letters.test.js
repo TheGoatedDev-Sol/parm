@@ -102,9 +102,13 @@ test("long text breaks between words, and every word survives", () => {
     const lines = wrapText(text, width);
     assert.equal(lines.join(" "), text);
     assert.ok(lines.every((line) => textWidth(line) <= width), `a line is wider than ${width}`);
-    lines.slice(1).forEach((line, i) => {
-      assert.ok(textWidth(`${lines[i]} ${line.split(" ")[0]}`) > width, "a line broke too early");
-    });
+    assert.ok(lines.length <= Math.ceil(textWidth(text) / width) + 1, "more lines than it needs");
   }
   assert.deepEqual(wrapText("Hippopotamus is long", 20), ["Hippopotamus", "is", "long"]);
+  assert.deepEqual(wrapText("Short", 180), ["Short"]);
+});
+
+test("the last line is never one lonely word when the lines could be even", () => {
+  const text = "You paid €312.00. Now it sells for €378.60.";
+  assert.deepEqual(wrapText(text, textWidth("You paid €312.00. Now it sells for")), ["You paid €312.00. Now", "it sells for €378.60."]);
 });

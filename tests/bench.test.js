@@ -173,6 +173,6 @@ test("every step looks the way it did when it was approved", () => {
     }
     return all.digest("hex").slice(0, 16);
   });
-  assert.equal(prints[0], "13ac692dbb3e30d0");
-  assert.equal(prints[1], "1dcc6d1d096e7de9");
+  assert.equal(prints[0], "23524e14cd3db67e");
+  assert.equal(prints[1], "e5f1c56922439762");
 });
