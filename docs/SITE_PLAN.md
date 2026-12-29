@@ -1,6 +1,6 @@
 # Interactive demo
 
-**Status: playable, but not at a public link yet.** This is for the last #Shipmas challenge, "Ship It".
+**Status: playable at [thegoateddev-sol.github.io/parm](https://thegoateddev-sol.github.io/parm/).** This is for the last #Shipmas challenge, "Ship It".
 
 ## What the challenge asks for
 
@@ -40,5 +40,4 @@ are made in the browser.
 
 ## Left to do
 
-- A public link that opens without signing in.
 - A test on real phones, and with a real screen reader.

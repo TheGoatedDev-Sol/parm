@@ -20,7 +20,7 @@ It started as an entry for Meteora's #Shipmas "Tokenize Everything" ideathon in 
   wholesale prices were about €15.60/kg at 12 months and €18.93/kg at 24 months.
 - Today that deal is between dairies and their bank. PARM asks what happens if anyone can join in.
 
-[Watch the 30-second pitch](media/parm-pitch.mp4)
+[Open the vault and play the demo](https://thegoateddev-sol.github.io/parm/) or [watch the 30-second pitch](media/parm-pitch.mp4)
 
 ![Six scenes from the pitch video](media/storyboard.png)
 
@@ -39,7 +39,7 @@ The full version, including what could go wrong, is in [docs/CONCEPT.md](docs/CO
 | Piece | State |
 |---|---|
 | Pitch thread and video | Done |
-| Interactive demo site | Playable, see [how to run it](#run-the-site). No public link yet |
+| Interactive demo site | [Play it here](https://thegoateddev-sol.github.io/parm/) |
 | Token or smart contract | Not built |
 
 ## What's in here
