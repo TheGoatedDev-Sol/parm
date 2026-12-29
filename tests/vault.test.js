@@ -17,6 +17,7 @@ const fingerprint = (picture) => createHash("sha256").update(new Uint8Array(pict
 function setUp({ calm = false, inside = true } = {}) {
   const heard = [];
   const sound = { on: true, ...Object.fromEntries(SOUNDS.map((name) => [name, () => heard.push(name)])) };
+  sound.hush = () => (heard.length = 0);
   const vault = createVault({ sound, calm, newGame: () => newGame(wheels) });
   const picture = createPicture(320, 180);
   const it = {
@@ -192,6 +193,20 @@ test("steps of the story and wheels in the cabinet can be picked", () => {
   it.press("shelf-58");
   assert.match(it.words(), /Wheel 58\. Cracked\. Not sold\./);
   assert.doesNotMatch(it.words(), /\.\./);
+});
+
+test("skipping, muting and leaving stop the sounds that are still to come", () => {
+  for (const act of [(it) => it.press("skip"), (it) => it.vault.leave()]) {
+    const it = setUp({ inside: false });
+    it.vault.enter(it.now);
+    it.wait(1);
+    assert.deepEqual(it.heard, ["vaultDoor", "steps"]);
+    act(it);
+    assert.deepEqual(it.heard, []);
+  }
+  const it = setUp();
+  it.press("next", "sound");
+  assert.ok(!it.heard.includes("steps"));
 });
 
 test("the sound button turns sound off and on", () => {

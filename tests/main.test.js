@@ -37,6 +37,7 @@ async function openPage({ calm = false, canvasWorks = true, playWorks = true, ha
   const video = make("video", page.body, {
     preload: "none",
     paused: true,
+    muted: false,
     play: () => {
       it.plays++;
       video.paused = false;
@@ -250,6 +251,61 @@ test("the curtain closes after the video, and a muted vault plays it muted", asy
   it.run(1.2);
   assert.equal(it.video.hidden, true);
   assert.equal(it.find("curtain").getAttribute("aria-label"), "Raise the curtain");
+});
+
+test("the sound button also turns the video's sound off and on while it plays", async () => {
+  const it = await openPage({ hash: "#vault" });
+  it.frame();
+  it.press("stop-1");
+  it.run(2);
+  it.press("curtain");
+  it.run(1.2);
+  it.press("sound");
+  assert.deepEqual([it.video.muted, it.video.paused], [true, false]);
+  it.press("sound");
+  assert.equal(it.video.muted, false);
+  assert.equal(it.plays, 1, "the video shouldn't start over");
+  it.video.muted = true;
+  it.run(1);
+  assert.equal(it.video.muted, true, "the video's own sound button should keep working");
+});
+
+test("opening the vault in a new tab is left to the browser", async () => {
+  const it = await openPage();
+  it.frame();
+  for (const held of ["ctrlKey", "metaKey", "shiftKey"]) {
+    assert.equal(it.parts[".button"].send("click", { [held]: true }).prevented, false);
+  }
+  it.frame();
+  assert.equal(it.location.hash, "");
+});
+
+test("the mouse wheel walks one stop at a time, however long a trackpad keeps going", async () => {
+  const it = await openPage();
+  const wheel = (deltaY, more) => it.root.send("wheel", { deltaX: 0, deltaY, timeStamp: it.now, ...more });
+  const stop = () => it.controls.children.find((element) => element.getAttribute("aria-current")).dataset.id;
+  it.frame();
+  wheel(100);
+  it.open();
+  assert.equal(stop(), "stop-0");
+  for (let i = 0; i < 40; i++) {
+    wheel(100);
+    it.frame(100);
+  }
+  assert.equal(stop(), "stop-1");
+  it.run(1);
+  wheel(100, { ctrlKey: true });
+  it.run(2);
+  assert.equal(stop(), "stop-1", "that is how you zoom in");
+  wheel(-100);
+  it.run(2);
+  assert.equal(stop(), "stop-0");
+  wheel(-100);
+  it.run(2);
+  assert.equal(stop(), "stop-0");
+  wheel(10, { deltaX: 90 });
+  it.run(2);
+  assert.equal(stop(), "stop-1");
 });
 
 test("a browser that won't start the video causes no error", async () => {

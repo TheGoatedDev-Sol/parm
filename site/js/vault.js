@@ -107,9 +107,13 @@ export function createVault({ sound, newGame = newGameFromBatch, calm = false })
 
   const PRESS = {
     leave: () => vault.leave(),
-    skip: () => (enteredAt = -Infinity),
+    skip: () => {
+      enteredAt = -Infinity;
+      sound.hush();
+    },
     sound: () => {
       sound.on = !sound.on;
+      sound.hush();
       sound.click();
     },
     back: (now) => vault.walkTo(stop - 1, now),
@@ -265,6 +269,7 @@ export function createVault({ sound, newGame = newGameFromBatch, calm = false })
     leave() {
       if (!inside) return;
       inside = false;
+      sound.hush();
       curtain = { playing: false, from: 0, at: -Infinity };
       wantsFade = true;
       changes++;

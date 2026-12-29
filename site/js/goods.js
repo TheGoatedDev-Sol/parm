@@ -2,7 +2,7 @@
 
 import { cheeseShades } from "./cheese.js";
 import { BRASS, GOLD, INK, WHITE, castShadow, fill, ramp, shade, speckle } from "./paint.js";
-import { ellipse, glow, mix, rect, rgb } from "./pixels.js";
+import { ellipse, glow, rect, rgb } from "./pixels.js";
 
 const PINK = ramp("#6b1250", "#b81f78", "#ff4fa0", "#ffa3cf");
 const TOKEN_FACE = { bright: rgb("#3a1b70"), dull: rgb("#1a0e36") };
@@ -121,4 +121,3 @@ export function drawWedges(picture, x, y, size = 1) {
 }
 
 /** The color of a token's ring, for words about tokens. */
-export const TOKEN_PINK = mix(PINK[2], PINK[3], 0.4);

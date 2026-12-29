@@ -7,6 +7,7 @@ const play = (sound, name) => sound[name]({ tick: 0.5, steps: 3 }[name]);
 
 // Just enough of a synthesizer to note what is played, and as strict as a real one about bad numbers.
 function fakeAudio() {
+  const OUTPUT = {};
   const log = { contexts: 0, resumed: 0, notes: [], volumes: [] };
   const param = (onRamp = () => {}) => ({
     value: 0,
@@ -18,10 +19,19 @@ function fakeAudio() {
       onRamp(value);
     },
   });
-  const node = (extra) => ({ connect: (next) => next, ...extra });
+  // Everything that plays leads to the speaker, and the speaker to the headphones, until it is unplugged.
+  const node = (extra) => {
+    const made = { next: null, connect: (next) => (made.next = next), disconnect: () => (made.next = null), ...extra };
+    return made;
+  };
+  const isHeard = (from) => {
+    let at = from;
+    while (at?.next) at = at.next;
+    return at === OUTPUT;
+  };
   return class {
     constructor() {
-      Object.assign(this, { currentTime: 10, sampleRate: 8000, state: "suspended", destination: {} });
+      Object.assign(this, { currentTime: 10, sampleRate: 8000, state: "suspended", destination: OUTPUT });
       log.contexts++;
     }
     static log = log;
@@ -36,7 +46,7 @@ function fakeAudio() {
     createOscillator() {
       const note = node({ frequency: param() });
       note.start = (time) => (note.began = time);
-      note.stop = (time) => log.notes.push({ start: note.began, length: time - note.began });
+      note.stop = (time) => log.notes.push({ start: note.began, length: time - note.began, isHeard: () => isHeard(note) });
       return note;
     }
     createBiquadFilter() {
@@ -48,7 +58,8 @@ function fakeAudio() {
       return { getChannelData: () => data };
     }
     createBufferSource() {
-      return node({ start: (time) => log.notes.push({ start: time, noise: true }) });
+      const noise = node({ start: (time) => log.notes.push({ start: time, noise: true, isHeard: () => isHeard(noise) }) });
+      return noise;
     }
   };
 }
@@ -93,7 +104,36 @@ test("sound that is off stays silent, and can be turned back on", () => {
   assert.equal(Audio.log.notes.length, 1);
 });
 
+test("hushing stops what is still to come, and the next sound is heard again", () => {
+  const Audio = fakeAudio();
+  const sound = createSound(Audio);
+  sound.hush();
+  sound.steps(3);
+  const steps = [...Audio.log.notes];
+  assert.ok(steps.every((note) => note.isHeard()));
+  sound.hush();
+  sound.click();
+  assert.ok(steps.every((note) => !note.isHeard()));
+  assert.ok(Audio.log.notes.at(-1).isHeard());
+  assert.equal(Audio.log.contexts, 1);
+});
+
+test("sound comes back after something else on the phone interrupted it", () => {
+  const Audio = fakeAudio();
+  let context;
+  const sound = createSound(class extends Audio {
+    constructor() {
+      super();
+      context = this;
+    }
+  });
+  sound.click();
+  context.state = "interrupted";
+  sound.click();
+  assert.equal(context.state, "running");
+});
+
 test("a browser without sound breaks nothing", () => {
   const sound = createSound(null);
-  for (const name of NAMES) assert.doesNotThrow(() => play(sound, name));
+  for (const name of [...NAMES, "hush"]) assert.doesNotThrow(() => play(sound, name));
 });

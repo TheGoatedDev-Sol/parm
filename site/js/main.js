@@ -9,6 +9,7 @@ import { createStage, fitPixels, fitVault } from "./stage.js";
 import { createVault } from "./vault.js";
 
 const FRAME_MS = 1000 / 30;
+const WHEEL_RESTS_MS = 200;
 const INSIDE = "#vault";
 const THEATRE = STOPS.indexOf("Watch");
 
@@ -28,7 +29,7 @@ function start() {
   const sound = createSound(window.AudioContext);
   const vault = createVault({ sound, calm: lessMotion.matches });
   const controls = createControls(room.querySelector(".controls"), {
-    press: (id) => (id === "leave" ? leave() : change(() => vault.press(id, view(), clock()))),
+    press,
     slide: (id, value) => change(() => vault.slide(id, value, clock())),
     hover: (id) => change(() => (hovered = id)),
   });
@@ -37,6 +38,7 @@ function start() {
   let nightSize = "";
   let startedAt = null;
   let lastFrame = -Infinity;
+  let lastWheel = -Infinity;
   let lastLayout = "";
   let lastControls = "";
   let hovered = null;
@@ -51,6 +53,13 @@ function start() {
   function change(action) {
     action();
     isStale = true;
+  }
+
+  function press(id) {
+    if (id === "leave") return leave();
+    change(() => vault.press(id, view(), clock()));
+    // Only on a press, so the video's own sound button keeps working too.
+    if (id === "sound") video.muted = !sound.on;
   }
 
   // The words on the opening decide where its art goes, so their places are measured every time.
@@ -148,6 +157,8 @@ function start() {
   }
 
   door.addEventListener("click", (event) => {
+    // With one of these held, the browser opens the vault in a new tab or window.
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     window.history.pushState({ opened: true }, "", INSIDE);
     follow(false);
@@ -162,6 +173,14 @@ function start() {
     const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (way) change(() => vault.walkTo(vault.stop + way, clock()));
   });
+  // One turn of the wheel is one stop. A trackpad keeps sending for a while, so it has to rest in between.
+  window.addEventListener("wheel", ({ deltaX, deltaY, ctrlKey, timeStamp }) => {
+    const hasRested = timeStamp - lastWheel > WHEEL_RESTS_MS;
+    lastWheel = timeStamp;
+    const distance = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
+    if (!vault.inside || ctrlKey || !hasRested || distance === 0) return;
+    change(() => vault.walkTo(vault.stop + Math.sign(distance), clock()));
+  }, { passive: true });
   header.addEventListener("pointermove", (event) => {
     mouse = event.pointerType === "touch" ? 0 : (event.clientX / header.clientWidth - 0.5) * 2;
   });

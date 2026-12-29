@@ -13,13 +13,14 @@ export function createSound(Context = globalThis.AudioContext) {
 
   function isReady() {
     if (!sound.on || !Context) return false;
-    if (context === null) {
-      context = new Context();
+    context ??= new Context();
+    if (speaker === null) {
       speaker = context.createGain();
       speaker.gain.value = LOUDNESS;
       speaker.connect(context.destination);
     }
-    if (context.state === "suspended") context.resume().catch(() => {});
+    // An iPhone also has an "interrupted" state, after a phone call for example.
+    if (context.state !== "running") context.resume().catch(() => {});
     return true;
   }
 
@@ -65,6 +66,12 @@ export function createSound(Context = globalThis.AudioContext) {
   }
 
   return Object.assign(sound, {
+    /** Stops everything that is playing or still to come, such as footsteps after you skip ahead. */
+    hush() {
+      speaker?.disconnect();
+      speaker = null;
+    },
+
     /** The hammer on good cheese: a clean, woody ring. `wait` is how many seconds until it lands. */
     ring(wait = 0) {
       tone(620, 560, 0.45, 0.5, { shape: "triangle", wait });
@@ -110,7 +117,7 @@ export function createSound(Context = globalThis.AudioContext) {
       for (let i = 0; i < count; i++) tone(1700 + ((i * 377) % 900), 1500, 0.12, 0.1, { wait: i * 0.055 });
     },
 
-    /** Forty tokens popping up, one after another. */
+    /** Tokens popping up, one after another. */
     tokens() {
       for (let i = 0; i < 20; i++) tone(420 + i * 28, 640 + i * 28, 0.05, 0.07, { wait: i * 0.04 });
     },

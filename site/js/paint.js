@@ -123,7 +123,7 @@ export function drawPlate(picture, x, y, width, height, { brass = true, lift = 0
 }
 
 /** A brass chain, hanging from `top` down to `bottom`. */
-export function drawChain(picture, x, top, bottom) {
+function drawChain(picture, x, top, bottom) {
   for (let y = top; y < bottom; y++) {
     const link = (y - top) % 4;
     rect(picture, x - 1, y, 3, 1, link === 0 ? BRASS[2] : INK);

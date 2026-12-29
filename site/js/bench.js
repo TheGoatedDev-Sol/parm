@@ -183,7 +183,7 @@ export function benchControls(state, view, layout = benchLayout(view)) {
 }
 
 /** The slider's groove, filled up to its value. `value` and `mark` place things along it. */
-export function drawSlider(picture, control, drawKnob) {
+function drawSlider(picture, control, drawKnob) {
   const { x, y, width, height, min, max, value } = control;
   const left = x + SLIDER_ENDS;
   const length = width - SLIDER_ENDS * 2;
@@ -299,7 +299,6 @@ function drawTap(picture, { game, spot, since }, view, layout, controls, hovered
   const word = clean ? "TOK!" : "thud";
   drawText(picture, wheelX + 6, wheelY - size.radiusY - 18, word, clean ? GOLD : LILAC, { size: 2, outline: INK });
 }
-
 
 function drawSign(picture, view, layout, title, note, color) {
   const { wheelX, wheelY, size } = layout;

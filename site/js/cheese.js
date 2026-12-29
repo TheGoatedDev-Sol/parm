@@ -17,7 +17,7 @@ const CRACK = rgb("#2a1106");
 const CRACK_EDGE = rgb("#fff0b4");
 
 // How far each hammer spot is from the middle, from -1 at the left edge to 1 at the right.
-export const SPOT_PLACE = Object.freeze({ left: -0.62, middle: 0, right: 0.62 });
+const SPOT_PLACE = Object.freeze({ left: -0.62, middle: 0, right: 0.62 });
 
 const ageAt = (month) => clamp((month - FIRST_MONTH) / (LAST_MONTH - FIRST_MONTH));
 
