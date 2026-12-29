@@ -6,7 +6,7 @@ import { clamp, createPicture, dot, ellipse, glow, line, mix, polygon, rgb, seed
 const INK = rgb("#0d0b16");
 const WHITE = rgb("#f6f2ff");
 const MOONLIGHT = rgb("#ffb347");
-const NAME_COLORS = ["#c55cff", "#ff5fa2", "#ff9a3c", "#ffd34d"].map(rgb);
+export const NAME_COLORS = ["#c55cff", "#ff5fa2", "#ff9a3c", "#ffd34d"].map(rgb);
 const COLOR_STEPS = 4;
 
 const MOON_RADIUS = 32;
