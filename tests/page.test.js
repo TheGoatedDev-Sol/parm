@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { centsPerKg, formatEuros } from "../site/js/rules.js";
+
+const root = new URL("../", import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), "utf8");
+const page = read("index.html");
+
+test("the page shows the same prices as the game", () => {
+  const prices = page.match(/€[\d,.]*\d/g);
+  assert.deepEqual(prices, [formatEuros(centsPerKg(12)), formatEuros(centsPerKg(24))]);
+});
+
+test("the prices match the sources", () => {
+  const sources = read("docs/SOURCES.md");
+  for (const month of [12, 24]) assert.ok(sources.includes(`${formatEuros(centsPerKg(month))}/kg at ${month} months`));
+});
+
+test("the page says there is nothing to buy, and that prices can fall", () => {
+  assert.match(page, /There is no PARM token to buy\./);
+  assert.match(page, /prices can fall/i);
+});
+
+test("every file the page uses exists and has a relative path", () => {
+  const paths = [...page.matchAll(/(?:src|href|poster)="([^"]+)"/g)].map((match) => match[1]);
+  const local = paths.filter((path) => !path.startsWith("https://"));
+  assert.ok(local.length > 0);
+  for (const path of local) {
+    assert.doesNotMatch(path, /^(\/|[a-z]+:)/i, `${path} would break once the site is in a subfolder`);
+    assert.ok(existsSync(new URL(path, root)), `${path} is missing`);
+  }
+});
+
+test("the page can only load its own files, and has no inline code", () => {
+  const policy = page.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+  assert.match(policy, /default-src 'none'/);
+  assert.doesNotMatch(policy, /unsafe|\*|https?:|data:|blob:/);
+  assert.doesNotMatch(page, /\sstyle=|\son[a-z]+=|<style|<script(?![^>]*\ssrc=)/i);
+});

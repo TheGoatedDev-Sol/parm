@@ -21,6 +21,12 @@ test("prices match the published ones at months 12 and 24", () => {
   assert.equal(rules.formatEuros(rules.centsPerKg(24)), "€18.93");
 });
 
+test("months in between follow a straight line", () => {
+  assert.equal(rules.centsPerKg(15), 1643);
+  assert.equal(rules.centsPerKg(18), 1727);
+  assert.equal(rules.centsPerKg(21), 1810);
+});
+
 test("the example price rises every month and is always whole cents", () => {
   for (let month = 13; month <= 24; month++) {
     assert.ok(Number.isInteger(rules.centsPerKg(month)));
@@ -34,11 +40,15 @@ test("prices outside months 12 to 24 are refused", () => {
   }
 });
 
-test("money is written with two decimals", () => {
+test("money is written with two decimals and commas for thousands", () => {
   assert.equal(rules.formatEuros(0), "€0.00");
   assert.equal(rules.formatEuros(5), "€0.05");
   assert.equal(rules.formatEuros(62400), "€624.00");
   assert.equal(rules.formatEuros(75720), "€757.20");
+  assert.equal(rules.formatEuros(99999), "€999.99");
+  assert.equal(rules.formatEuros(100000), "€1,000.00");
+  assert.equal(rules.formatEuros(6240000), "€62,400.00");
+  assert.equal(rules.formatEuros(123456789), "€1,234,567.89");
   for (const cents of [-1, 1.5, NaN, "100"]) assert.throws(() => rules.formatEuros(cents), RangeError);
 });
 
@@ -135,6 +145,15 @@ test("a cracked wheel is out for good, and the next pick starts clean", () => {
   assert.equal(next.wheel.id, OTHER);
   assert.deepEqual(next.tapped, []);
   assert.equal(next.verdict, null);
+});
+
+test("a game can go on to the end after a cracked wheel", () => {
+  let game = rules.pickWheel(rules.pickAgain(atVerdict(CRACKED)), OTHER);
+  game = rules.splitWheel(rules.judgeWheel(rules.tapWheel(game, 1), true));
+  game = rules.claimCheese(rules.setMonth(rules.takeShare(game), 24));
+  assert.equal(game.outcome, "cheese");
+  assert.equal(game.wheel.id, OTHER);
+  assert.equal(game.rejectedId, CRACKED);
 });
 
 test("a wheel that passed can't be swapped for another", () => {

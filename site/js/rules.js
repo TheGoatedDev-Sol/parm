@@ -39,7 +39,8 @@ export function formatEuros(cents) {
   if (!Number.isInteger(cents) || cents < 0) {
     throw new RangeError("Cents must be a whole number, zero or more");
   }
-  return `€${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
+  const euros = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+$)/g, ",");
+  return `€${euros}.${String(cents % 100).padStart(2, "0")}`;
 }
 
 const isSpot = (spot) => isWholeBetween(spot, 0, SPOTS.length - 1);
