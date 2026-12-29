@@ -24,14 +24,16 @@ export function rgb(hex) {
   return pack(value >> 16, (value >> 8) & 255, value & 255);
 }
 
+// Mixes one part of two colors: red at shift 0, green at 8 or blue at 16.
+function blend(from, to, t, shift) {
+  const a = (from >> shift) & 255;
+  const b = (to >> shift) & 255;
+  return Math.round(a + (b - a) * t);
+}
+
 export function mix(from, to, amount) {
   const t = clamp(amount);
-  const blend = (shift) => {
-    const a = (from >> shift) & 255;
-    const b = (to >> shift) & 255;
-    return Math.round(a + (b - a) * t);
-  };
-  return pack(blend(0), blend(8), blend(16));
+  return pack(blend(from, to, t, 0), blend(from, to, t, 8), blend(from, to, t, 16));
 }
 
 // Random numbers that come out the same every time, so the scenery never changes between visits.
@@ -115,8 +117,11 @@ export function glow(picture, centerX, centerY, radiusX, radiusY, color, strengt
   const bottom = Math.min(picture.height - 1, Math.floor(centerY + radiusY));
   for (let y = top; y <= bottom; y++) {
     for (let x = left; x <= right; x++) {
-      const distance = Math.hypot((x - centerX) / radiusX, (y - centerY) / radiusY);
-      const light = clamp(1 - distance) * strength * LIGHT_STEPS;
+      const across = (x - centerX) / radiusX;
+      const down = (y - centerY) / radiusY;
+      const distance = across * across + down * down;
+      if (distance >= 1) continue;
+      const light = (1 - Math.sqrt(distance)) * strength * LIGHT_STEPS;
       const step = Math.floor(light + threshold(x, y)) / LIGHT_STEPS;
       if (step > 0) {
         const at = y * picture.width + x;
