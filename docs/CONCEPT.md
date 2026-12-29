@@ -1,6 +1,7 @@
 # How PARM would work
 
-Everything here is a proposal. Nothing has been built, and no dairy has agreed to take part.
+Everything here is a proposal. So far there is a demo site and a [test launch](../launch/README.md) with free
+test money. No dairy has agreed to take part.
 
 ## The problem
 

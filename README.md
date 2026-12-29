@@ -10,8 +10,9 @@ can be claimed as cheese or sold on later.
 
 It started as an entry for Meteora's #Shipmas "Tokenize Everything" ideathon in December 2026.
 
-> **This is a concept.** There is no PARM token, no contract address, no sale and no partner
-> dairy or bank. Anyone selling "PARM" is not connected to this project.
+> **This is a concept.** There is no PARM token to buy, no sale and no partner dairy or bank. The
+> only token is a worthless one on Solana's test network. Anyone selling "PARM" is not connected to
+> this project.
 
 ## The idea in 30 seconds
 
@@ -40,7 +41,8 @@ The full version, including what could go wrong, is in [docs/CONCEPT.md](docs/CO
 |---|---|
 | Pitch thread and video | Done |
 | Interactive demo site | [Play it here](https://thegoateddev-sol.github.io/parm/) |
-| Token or smart contract | Not built |
+| Test launch on Solana devnet, through Meteora's bonding curve | [Done](https://explorer.solana.com/tx/27KLTSjp4jGMVVb5dDPtK3SvHaawRhWfHFimYQ2viMkXiSb2BGS5656GWw1ygfeN6RWt4DPmrj7eXNUnGBcZuV1Y?cluster=devnet), with free test money |
+| Real token | Not built |
 
 ## What's in here
 
@@ -51,6 +53,7 @@ The full version, including what could go wrong, is in [docs/CONCEPT.md](docs/CO
 | [`docs/SITE_PLAN.md`](docs/SITE_PLAN.md) | What the interactive demo does and the rules it follows |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | Where every fact comes from, and how solid it is |
 | [`index.html`](index.html), [`site/`](site) | The demo site. Plain HTML, CSS and JavaScript, with no build step |
+| [`launch/`](launch) | The devnet test launch: the script, its settings and what it created |
 | [`tests/`](tests) | Tests for the game, the sample batch, the art, the sounds and the page |
 | [`media/`](media) | The pitch video and stills |
 | [`video/`](video) | The Python script that draws the video and makes its sound |

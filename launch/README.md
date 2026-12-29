@@ -6,6 +6,17 @@ This launches one made-up batch of PARM on Solana **devnet**, with Meteora's
 Devnet is Solana's test network. Its SOL is free and worth nothing, so nobody can spend real money here.
 The token isn't backed by any cheese, and there is no dairy, no sale and no PARM on the real network.
 
+## What happened
+
+It ran on 29 December 2026. [`devnet.json`](devnet.json) has every address.
+
+- [The launch](https://explorer.solana.com/tx/27KLTSjp4jGMVVb5dDPtK3SvHaawRhWfHFimYQ2viMkXiSb2BGS5656GWw1ygfeN6RWt4DPmrj7eXNUnGBcZuV1Y?cluster=devnet) created the batch, the token and its Meteora pool in one transaction.
+- [The test buy](https://explorer.solana.com/tx/5o71ai8bYsLjsGSevQbdibGRZ5gjp8PZ7SX4q8jKVugQ9SMX14zgQRiWf2QF3batFjsYHbGNtv2hkKcto7qHqQuB?cluster=devnet) bought 40 tokens, one wheel's worth, for about 0.004 test SOL.
+- [The token](https://explorer.solana.com/address/8WSuhQR5eeTQYc1sMKszu4nFEwJzW71GKdEgYYjdzdVS?cluster=devnet) has a fixed supply of 4,000.
+
+The batch hasn't sold out, so moving the money to the "dairy" and opening the trading pool are set up but
+haven't been tried.
+
 ## What it sets up
 
 | | |
@@ -44,6 +55,8 @@ this, never one that holds real money.** Keep the file out of git.
 ```sh
 node launch.mjs launch <uri> <wallet file>
 ```
+
+It runs only once. To launch another batch, move `devnet.json` away first.
 
 `<uri>` is where the token's name, text and picture are published. The script checks that it's talking to
 devnet before it does anything, and stops if it isn't.
