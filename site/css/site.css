@@ -1,8 +1,14 @@
 :root {
   color-scheme: dark;
+
+  /* The size of one art pixel, and how deep the snow is drawn. The script sets the real values. */
+  --pixel: 4px;
+  --snow-depth: 7.5rem;
+
   --ink: #0d0b16;
   --night: #150b2e;
   --snow: #f6f2ff;
+  --edge: #3a3358;
   --gold: #f7c548;
 }
 
@@ -21,16 +27,63 @@ body {
 
 main,
 footer {
-  max-width: 44rem;
+  max-width: 48rem;
   margin: 0 auto;
-  padding: 1.5rem 1.25rem;
+  padding: 2rem 1.25rem;
 }
 
-/* --pixel is the size of one art pixel and --snow-depth is how deep the snow is drawn.
-   The script sets the real values. */
+main {
+  display: grid;
+  gap: calc(2.5rem + 5 * var(--pixel));
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  width: round(down, 100%, var(--pixel));
+  margin: 0 auto;
+  padding: calc(1rem + 3 * var(--pixel)) clamp(1.25rem, 5vw, 2.25rem) 1.25rem;
+  background: var(--ink);
+  box-shadow:
+    0 var(--pixel) var(--edge), calc(-1 * var(--pixel)) 0 var(--edge), var(--pixel) 0 var(--edge);
+}
+
+.card h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.375rem, 4.5vw, 1.875rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.card h2 strong {
+  display: inline-block;
+}
+
+.card p,
+.card ol {
+  margin: 0.75rem 0;
+}
+
+.card ol {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.5rem;
+}
+
+.card strong,
+.card li::marker {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.snow {
+  position: absolute;
+  max-width: none;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 .opening {
-  --pixel: 4px;
-  --snow-depth: 7.5rem;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -154,8 +207,13 @@ a {
   outline-offset: 3px;
 }
 
+#play {
+  scroll-margin-top: 1.5rem;
+}
+
 video {
   display: block;
+  margin-bottom: calc(3 * var(--pixel));
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;

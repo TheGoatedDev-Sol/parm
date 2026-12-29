@@ -45,7 +45,7 @@ test("a tiny or empty box doesn't break it", () => {
 
 // Just enough of a browser to run the stage.
 function fakeStage(context) {
-  const box = { clientWidth: 1280, clientHeight: 720, style: { setProperty: (name, value) => (box.style[name] = value) } };
+  const box = { clientWidth: 1280, clientHeight: 720 };
   const canvas = { style: {}, getContext: () => context };
   globalThis.window = { devicePixelRatio: 1 };
   return { box, canvas, stage: createStage(box, canvas) };
@@ -60,7 +60,6 @@ test("the canvas follows its box, and only starts over when the size changes", (
   assert.equal(stage.fit(), true);
   assert.equal(stage.fit(), false);
   assert.deepEqual([canvas.width, canvas.height, canvas.style.width, canvas.style.height], [320, 180, "1280px", "720px"]);
-  assert.equal(box.style["--pixel"], "4px");
   assert.equal(stage.pixelSize, 4);
 
   stage.picture.pixels[321] = 0xff0000ff;

@@ -1,9 +1,12 @@
+import { coverWithSnow } from "./card.js";
 import { createOpening } from "./opening.js";
 import { createNight } from "./scenery.js";
 import { createStage } from "./stage.js";
 
 const FRAME_MS = 1000 / 30;
 
+const page = document.documentElement;
+const cards = document.querySelectorAll(".card");
 const header = document.querySelector(".opening");
 const heading = header.querySelector("h1");
 const video = document.querySelector("video");
@@ -36,7 +39,9 @@ function frame(now) {
   if (resized) {
     const { width, height } = stage.picture;
     night = createNight(width, height);
-    header.style.setProperty("--snow-depth", `${(height - night.ground) * stage.pixelSize}px`);
+    page.style.setProperty("--pixel", `${stage.pixelSize}px`);
+    page.style.setProperty("--snow-depth", `${(height - night.ground) * stage.pixelSize}px`);
+    coverWithSnow(cards, stage.pixelSize);
   }
   const due = !lessMotion.matches && now - lastFrame >= FRAME_MS - 1;
   if (!resized && !due) return;

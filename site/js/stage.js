@@ -37,7 +37,6 @@ export function createStage(box, canvas) {
       canvas.height = height;
       canvas.style.width = `${width * pixelSize}px`;
       canvas.style.height = `${height * pixelSize}px`;
-      box.style.setProperty("--pixel", `${pixelSize}px`);
       image = context.createImageData(width, height);
       stage.picture = { width, height, pixels: new Uint32Array(image.data.buffer) };
       stage.pixelSize = pixelSize;
