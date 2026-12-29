@@ -82,6 +82,7 @@ export function createControls(box, { press, slide, hover }) {
 
   // Arrow keys move between things in a group, so the Tab key doesn't have to pass all of them.
   box.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const { id } = event.target.dataset;
     const { group, columns } = current.find((control) => control.id === id) ?? {};
     if (!group) return;
@@ -98,8 +99,9 @@ export function createControls(box, { press, slide, hover }) {
 
   return {
     /**
-     * If the button with the focus is gone, the focus moves to the first one that isn't `nav`, the bar and
-     * the walking buttons, so a keyboard always continues where the action is.
+     * If the button with the focus is gone, the focus moves to the first one that isn't `nav`, so a keyboard
+     * continues where the action is. `nav` marks the bar and the walking buttons. While there is nothing
+     * else, the box itself holds the focus, because Enter on a button you didn't choose could do anything.
      */
     show(controls, pixelSize) {
       const wanted = new Set(controls.map(({ id }) => id));
@@ -119,8 +121,10 @@ export function createControls(box, { press, slide, hover }) {
       current = controls;
       if (hadFocus === null || page.activeElement === elements.get(hadFocus)) return;
       const kept = controls.find(({ id, disabled }) => id === hadFocus && !disabled);
-      const next = kept ?? controls.find((control) => !control.disabled && !control.nav) ?? controls.find(({ disabled }) => !disabled);
-      if (next) elements.get(next.id).focus({ preventScroll: true });
+      const first = controls.find((control) => !control.disabled && !control.nav);
+      const chosen = controls.find(({ group, current }) => group && group === first?.group && current);
+      const next = kept ?? chosen ?? first;
+      (next ? elements.get(next.id) : box).focus({ preventScroll: true });
     },
   };
 }

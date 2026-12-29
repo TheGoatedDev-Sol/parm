@@ -59,7 +59,7 @@ export function barControls(view, stop, soundOn) {
   });
   const top = tall ? 15 : bar;
   return [
-    { id: "leave", label: "Leave the vault", x: 0, y: 0, width: 36, height: top },
+    { id: "leave", label: "PARM, leave the vault", x: 0, y: 0, width: 36, height: top },
     ...tabs,
     { id: "sound", label: "Sound", pressed: soundOn, x: width - 20, y: 0, width: 20, height: top },
   ];

@@ -3,7 +3,7 @@
 import { createControls } from "./controls.js";
 import { createOpening } from "./opening.js";
 import { createNight } from "./scenery.js";
-import { STOPS, divide } from "./screen.js";
+import { divide } from "./screen.js";
 import { createSound } from "./sound.js";
 import { createStage, fitPixels, fitVault } from "./stage.js";
 import { createVault } from "./vault.js";
@@ -11,7 +11,6 @@ import { createVault } from "./vault.js";
 const FRAME_MS = 1000 / 30;
 const WHEEL_RESTS_MS = 200;
 const INSIDE = "#vault";
-const THEATRE = STOPS.indexOf("Watch");
 
 const page = document.documentElement;
 const header = document.querySelector(".opening");
@@ -19,6 +18,7 @@ const heading = header.querySelector("h1");
 const notice = header.querySelector(".notice");
 const door = header.querySelector(".button");
 const room = header.querySelector(".room");
+const buttons = room.querySelector(".controls");
 const spoken = header.querySelector(".spoken");
 const video = document.querySelector("video");
 const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,7 +28,7 @@ function start() {
   const opening = createOpening();
   const sound = createSound(window.AudioContext);
   const vault = createVault({ sound, calm: lessMotion.matches });
-  const controls = createControls(room.querySelector(".controls"), {
+  const controls = createControls(buttons, {
     press,
     slide: (id, value) => change(() => vault.slide(id, value, clock())),
     hover: (id) => change(() => (hovered = id)),
@@ -45,6 +45,7 @@ function start() {
   let mouse = 0;
   let isStale = true;
   let isFilmOn = false;
+  let isLeaving = false;
 
   const clock = () => performance.now() / 1000;
   const view = () => divide(stage.picture.width, stage.picture.height);
@@ -60,6 +61,8 @@ function start() {
     change(() => vault.press(id, view(), clock()));
     // Only on a press, so the video's own sound button keeps working too.
     if (id === "sound") video.muted = !sound.on;
+    // The video is large, so it only loads for people who want to see it.
+    if (id === "curtain") video.preload = "auto";
   }
 
   // The words on the opening decide where its art goes, so their places are measured every time.
@@ -89,8 +92,6 @@ function start() {
 
   // Lays the video exactly over the screen in the theatre, and plays it once the curtains are open.
   function showFilm(now) {
-    // It starts loading as you walk up, so it is ready when the curtains open.
-    if (vault.inside && vault.stop === THEATRE && video.preload !== "auto") video.preload = "auto";
     const box = vault.film(view(), now);
     if (box) {
       for (const [side, value] of [["left", box.x], ["top", box.y], ["width", box.width], ["height", box.height]]) {
@@ -99,6 +100,8 @@ function start() {
     }
     if (isFilmOn === (box !== null)) return;
     isFilmOn = box !== null;
+    // Hiding something also takes its focus away, so the buttons get it first.
+    if (!isFilmOn && document.activeElement === video) buttons.focus({ preventScroll: true });
     video.hidden = !isFilmOn;
     if (!isFilmOn) return video.pause();
     video.muted = !sound.on;
@@ -126,8 +129,8 @@ function start() {
     }
     if (vault.calm !== lessMotion.matches) change(() => (vault.calm = lessMotion.matches));
     const seconds = clock();
-    showControls(seconds);
     showFilm(seconds);
+    showControls(seconds);
 
     const places = vault.inside ? null : measure();
     const layout = places ? [places.nameY, places.depth].join() : "";
@@ -142,16 +145,22 @@ function start() {
 
   // Whether you are inside is kept in the address, so the browser's Back button closes the vault.
   function follow(quickly) {
+    isLeaving = false;
     const inside = window.location.hash === INSIDE;
     if (inside === vault.inside) return;
     change(() => (inside ? vault.enter(clock(), quickly) : vault.leave()));
     header.classList.toggle("inside", inside);
     room.hidden = !inside;
-    (inside ? room.querySelector(".controls") : door).focus({ preventScroll: true });
+    (inside ? buttons : door).focus({ preventScroll: true });
   }
 
   function leave() {
-    if (window.history.state?.opened) return window.history.back();
+    // Going back takes a moment. A second one in the meantime would leave the site.
+    if (isLeaving) return;
+    if (window.history.state?.opened) {
+      isLeaving = true;
+      return window.history.back();
+    }
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
     follow(true);
   }
@@ -188,7 +197,7 @@ function start() {
 
   // Without scripts the video is part of the text below. With them it belongs in the theatre.
   video.hidden = true;
-  room.insertBefore(video, room.querySelector(".controls"));
+  room.insertBefore(video, buttons);
   header.classList.add("drawn");
   follow(true);
   requestAnimationFrame(frame);

@@ -127,7 +127,7 @@ test("the page starts with only the opening, and the video put away", async () =
   assert.ok(it.parts[".room"].hidden && it.video.hidden);
   assert.equal(it.video.parent, it.parts[".room"]);
   assert.equal(it.controls.children.length, 0);
-  assert.equal(it.page.activeElement, it.page.body);
+  assert.ok(it.page.activeElement === it.page.body);
 });
 
 test("without a canvas the text version of the page is left alone", async () => {
@@ -165,9 +165,9 @@ test("the door opens the vault, and the first wheel gets the focus", async () =>
   it.frame();
   assert.equal(it.location.hash, "#vault");
   assert.ok(it.header.classes.has("inside") && !it.parts[".room"].hidden);
-  assert.equal(it.page.activeElement, it.controls);
+  assert.ok(it.page.activeElement === it.controls);
   it.run(1);
-  assert.equal(it.page.activeElement, it.find("skip"));
+  assert.ok(it.page.activeElement === it.find("skip"));
   it.run(5);
   assert.match(it.page.activeElement.dataset.id, /^wheel-/);
   assert.match(it.words(), /Pick a wheel/);
@@ -189,10 +189,50 @@ test("PARM, Escape and the Back button all lead back to the opening", async () =
     it.frame();
     assert.deepEqual([it.location.hash, it.backs, it.parts[".room"].hidden], ["", 1, true]);
     assert.ok(!it.header.classes.has("inside"));
-    assert.equal(it.page.activeElement, it.parts[".button"]);
+    assert.ok(it.page.activeElement === it.parts[".button"]);
     it.open();
     assert.ok(it.find("next"), "the vault should open again");
   }
+});
+
+test("walking by keyboard never leaves the focus on the way out", async () => {
+  const it = await openPage({ hash: "#vault" });
+  it.frame();
+  for (let stop = 1; stop < 5; stop++) {
+    // In the cabinet the arrow keys choose a wheel, so there you leave with the button.
+    if (stop < 4) it.key("ArrowRight");
+    else {
+      it.find("next").focus();
+      it.press("next");
+    }
+    it.run(1);
+    assert.ok(it.page.activeElement === it.controls);
+    it.run(1);
+    const { id } = it.page.activeElement.dataset;
+    assert.equal(id, ["", "curtain", "step-0", "shelf-37", "sources"][stop]);
+  }
+});
+
+test("pressing Escape twice quickly goes back only once", async () => {
+  const it = await openPage();
+  it.open();
+  it.root.history.back = () => it.backs++;
+  it.key("Escape");
+  it.key("Escape");
+  assert.equal(it.backs, 1);
+});
+
+test("when the video ends while it has the focus, the curtain button gets it", async () => {
+  const it = await openPage({ hash: "#vault" });
+  it.frame();
+  it.press("stop-1");
+  it.run(2);
+  it.press("curtain");
+  it.run(1.2);
+  it.video.focus();
+  it.video.send("ended");
+  it.run(1.2);
+  assert.ok(it.page.activeElement === it.find("curtain"));
 });
 
 test("arrow keys walk through the vault, but not out of a slider or with other keys held", async () => {
@@ -227,9 +267,10 @@ test("the video plays over the theatre's screen, and stops when you leave it", a
   it.frame();
   assert.equal(it.video.preload, "none");
   it.press("stop-1");
-  assert.equal(it.video.preload, "auto");
   it.run(2);
+  assert.equal(it.video.preload, "none", "walking past shouldn't load a large video");
   it.press("curtain");
+  assert.equal(it.video.preload, "auto");
   assert.equal(it.plays, 0);
   it.run(1.2);
   assert.deepEqual([it.plays, it.video.hidden, it.video.muted, it.video.currentTime], [1, false, false, 0]);

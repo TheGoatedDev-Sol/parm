@@ -20,7 +20,7 @@ const LINE_HEIGHT = 11;
 
 export const SOURCES = "https://github.com/TheGoatedDev-Sol/parm/blob/main/docs/SOURCES.md";
 
-const TITLE = { wide: "Milan, week of 30 Nov 2026, per kg, no VAT", tall: "Milan wholesale, per kg" };
+export const TITLE = { wide: "Milan, week of 30 Nov 2026, per kg, no VAT", tall: "Milan wholesale, per kg" };
 const WORDS = {
   wide: ["Two ages, same week. Not a forecast, not advice.", "Storage, fees and drying not counted. Prices can fall."],
   tall: ["Two ages, same week.", "Not a forecast, not advice.", "Week of 30 Nov 2026, no VAT.", "Costs and drying not counted.", "Prices can fall."],

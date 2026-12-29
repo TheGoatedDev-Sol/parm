@@ -158,8 +158,8 @@ function sliderControls({ game }, { panel }, view) {
   const early = month < LAST_MONTH;
   const price = formatEuros(centsPerKg(month));
   const wide = (screenWidth - 28) >> 1;
-  const sell = { id: "sell", label: `Sell for ${formatEuros(shareValue(game).worthCents)}`, short: "Sell now" };
-  const claim = { id: "claim", label: early ? "Claim cheese at 24 months" : "Claim my cheese", short: early ? "Cheese at 24" : "Claim cheese", disabled: early };
+  const sell = { id: "sell", label: `Sell now for ${formatEuros(shareValue(game).worthCents)}`, short: "Sell now" };
+  const claim = { id: "claim", label: early ? "Cheese at 24 months" : "Claim cheese", short: early ? "Cheese at 24" : "Claim cheese", disabled: early };
   const row = tall ? { y: buttonY + (short ? 0 : 2), width: wide, height: 24 } : { y: buttonY, width: 98, height: 13 };
   return [
     { ...slider, label: "Age of the cheese", min: FIRST_MONTH, max: LAST_MONTH, value: month, text: `${month} months, example price ${price} per kg` },

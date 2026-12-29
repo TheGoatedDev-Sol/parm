@@ -9,7 +9,7 @@ import { benchControls, benchWords, drawBench } from "./bench.js";
 import { cabinetControls, cabinetWords, drawCabinet } from "./cabinet.js";
 import { createDoor } from "./door.js";
 import { clamp, createPicture, ease, threshold } from "./pixels.js";
-import { drawPrices, pricesControls, pricesLines } from "./prices.js";
+import { TITLE, drawPrices, pricesControls, pricesLines } from "./prices.js";
 import {
   FIRST_MONTH, LAST_MONTH, WHEEL_KG, centsPerKg, chooseKg, claimCheese, formatEuros, judgeWheel, pickAgain, pickWheel,
   ringsClean, sellShare, setMonth, splitWheel, takeShare, tapWheel,
@@ -337,7 +337,7 @@ export function createVault({ sound, newGame = newGameFromBatch, calm = false })
       if (stop === WHEELS) return ["A made-up batch.", ...cabinetWords({ id: wheelId })].join(". ").replaceAll("..", ".");
       const price = (month) => `${formatEuros(centsPerKg(month))} at ${month} months`;
       const lines = pricesLines(divide(320, 180)).map(({ text }) => text);
-      return `Milan wholesale, per kg: ${price(FIRST_MONTH)}, ${price(LAST_MONTH)}. ${lines.join(" ")}`;
+      return `${TITLE.wide}: ${price(FIRST_MONTH)}, ${price(LAST_MONTH)}. ${lines.join(" ")}`;
     },
 
     /** Where the video should be on the screen, or null while it should be hidden. */

@@ -101,25 +101,27 @@ test("a button that disappears under the mouse is no longer hovered", () => {
 });
 
 test("the focus moves on to the next step when its button disappears", () => {
-  const { page, controls, find } = setUp();
+  const { page, box, controls, find } = setUp();
   const nav = button("next", { nav: true });
   controls.show([nav, button("take")], 4);
   find("take").focus();
   controls.show([nav, button("off", { disabled: true }), button("sell")], 4);
-  assert.equal(page.activeElement, find("sell"));
+  assert.ok(page.activeElement === find("sell"));
   controls.show([nav], 4);
-  assert.equal(page.activeElement, find("next"));
+  assert.ok(page.activeElement === box, "Enter on a button nobody chose could do anything");
+  controls.show([nav, button("arrived")], 4);
+  assert.ok(page.activeElement === find("arrived"));
 });
 
 test("the focus stays where it is when nothing happened to it", () => {
   const { page, box, controls, find } = setUp();
   controls.show([button("a"), button("b")], 4);
-  assert.equal(page.activeElement, page.body, "the page shouldn't grab the focus by itself");
+  assert.ok(page.activeElement === page.body, "the page shouldn't grab the focus by itself");
   find("b").focus();
   controls.show([button("c"), button("b")], 4);
-  assert.equal(page.activeElement, find("b"));
+  assert.ok(page.activeElement === find("b"));
   controls.show([button("b"), button("c")], 4);
-  assert.equal(page.activeElement, find("b"), "moving a button takes its focus away");
+  assert.ok(page.activeElement === find("b"), "moving a button takes its focus away");
   controls.show([], 4);
   assert.equal(box.children.length, 0);
 });
@@ -129,7 +131,7 @@ test("the focus goes from the box itself to the first button that appears", () =
   box.focus();
   controls.show([], 4);
   controls.show([button("skip")], 4);
-  assert.equal(page.activeElement, find("skip"));
+  assert.ok(page.activeElement === find("skip"));
 });
 
 test("arrow keys go through a group, and Tab stops there only once", () => {
@@ -139,11 +141,27 @@ test("arrow keys go through a group, and Tab stops there only once", () => {
   assert.deepEqual(stops.map(({ id }) => id), ["shelf-1"]);
   find("shelf-1").focus();
   assert.equal(find("shelf-1").send("keydown", { key: "ArrowDown" }).prevented, true);
-  assert.equal(page.activeElement, find("shelf-4"));
+  assert.ok(page.activeElement === find("shelf-4"));
   assert.deepEqual(log, [["press", "shelf-4"]]);
   assert.equal(find("shelf-4").send("keydown", { key: "Tab" }).prevented, false);
   assert.equal(find("shelf-6").send("keydown", { key: "ArrowRight" }).stopped, true, "the page would walk away");
   assert.equal(log.length, 1);
+});
+
+test("a group gets the focus on the one that is chosen", () => {
+  const { page, box, controls, find } = setUp();
+  box.focus();
+  controls.show(shelf(3), 4);
+  assert.ok(page.activeElement === find("shelf-3"));
+});
+
+test("browser shortcuts with Alt, Ctrl or Cmd still work inside a group", () => {
+  const { controls, find, log } = setUp();
+  controls.show(shelf(3), 4);
+  for (const held of ["altKey", "ctrlKey", "metaKey"]) {
+    assert.equal(find("shelf-3").send("keydown", { key: "ArrowLeft", [held]: true }).prevented, false);
+  }
+  assert.deepEqual(log, []);
 });
 
 test("arrow keys leave other buttons to the page", () => {
