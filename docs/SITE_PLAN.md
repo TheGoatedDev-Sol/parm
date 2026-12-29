@@ -1,6 +1,7 @@
 # Interactive demo: plan
 
-**Status: not started.** This is the plan for the last #Shipmas challenge, "Ship It".
+**Status: in progress.** The page text, game rules and sample batch data are in place. The art and the
+playable part are next. This is the plan for the last #Shipmas challenge, "Ship It".
 
 ## What the challenge asks for
 
@@ -15,14 +16,20 @@ One screen, playable in under a minute, in the same pixel style as the video.
 
 1. **Pick a wheel** from the vault shelf.
 2. **Tap it with the hammer.** It makes a "tok" sound. Good wheels ring clean and cracked ones sound dull.
-3. **Age it** with a slider from 12 to 24 months. The wheel darkens and the example price moves.
-4. **Split it** into 40 tokens, 1 kg each.
-5. **Choose an ending:** claim the cheese or sell your share. Then share the result on X.
+3. **Split it** into 40 tokens, 1 kg each, and choose how many to take. This happens at month 12,
+   because that is when PARM would sell them.
+4. **Age it** with a slider from 12 to 24 months. The wheel darkens and the example price moves.
+5. **Choose an ending:** sell your share at any month, or claim the cheese at month 24. Then share
+   the result on X.
+
+After the game, a **sample batch** of 103 made-up wheels shows what a buyer should be able to check:
+weight, hammer test, storage and dates.
 
 ## Rules
 
 - No wallet connection, no real token and no payments.
-- Prices are labelled as examples, with their source and "prices can fall".
+- Prices are labelled as examples, with their source and "prices can fall". The gap between months is
+  never shown as a promised gain.
 - "Concept" is always visible on the page.
 - Works on phones, with a keyboard, and with the sound off.
 

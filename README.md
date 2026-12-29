@@ -39,7 +39,7 @@ The full version, including what could go wrong, is in [docs/CONCEPT.md](docs/CO
 | Piece | State |
 |---|---|
 | Pitch thread and video | Done |
-| Interactive demo site | Planned, see [docs/SITE_PLAN.md](docs/SITE_PLAN.md) |
+| Interactive demo site | In progress, see [docs/SITE_PLAN.md](docs/SITE_PLAN.md) |
 | Token or smart contract | Not built |
 
 ## What's in here
@@ -50,8 +50,24 @@ The full version, including what could go wrong, is in [docs/CONCEPT.md](docs/CO
 | [`docs/PITCH.md`](docs/PITCH.md) | The five-part thread as posted |
 | [`docs/SITE_PLAN.md`](docs/SITE_PLAN.md) | Plan for the interactive demo |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | Where every fact comes from, and how solid it is |
+| [`index.html`](index.html), [`site/`](site) | The demo site. Plain HTML, CSS and JavaScript, with no build step |
+| [`tests/`](tests) | Tests for the game rules, the sample batch and the page |
 | [`media/`](media) | The pitch video and stills |
 | [`video/`](video) | The Python script that draws the video and makes its sound |
+
+## Run the site
+
+Serve the folder with any static web server, for example:
+
+```
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`. The tests need Node 22 or newer and nothing else:
+
+```
+npm test
+```
 
 ## Rebuild the video
 
