@@ -403,3 +403,39 @@ test("the still pictures on a phone look the way they did when they were approve
   act(() => it.vault.leave());
   assert.equal(film.digest("hex").slice(0, 16), "5897d0543ee1f183");
 });
+
+test("the price board keeps its bars, and the story its moment, while they slide away", () => {
+  for (const stop of [2, 4]) {
+    const it = setUp();
+    it.press(`stop-${stop}`);
+    it.wait(6);
+    it.vault.draw(it.picture, it.now, () => {});
+    it.wait(1);
+    it.vault.draw(it.picture, it.now, () => {});
+    const before = it.picture.pixels.slice();
+    it.press("stop-0");
+    it.wait(0.001);
+    it.vault.draw(it.picture, it.now, () => {});
+    // The bar along the top is left out, because the chosen name in it does change.
+    const from = 320 * 17;
+    const changed = before.slice(from).filter((color, i) => color !== it.picture.pixels[from + i]).length;
+    assert.ok(changed < 1500, `${changed} pixels jumped at stop ${stop}`);
+  }
+});
+
+test("asking for less motion puts the aisle straight at once", () => {
+  const draw = (it) => it.vault.draw(it.picture, it.now, () => {}, { mouse: 1 });
+  const it = setUp();
+  for (let i = 0; i < 40; i++) draw(it);
+  it.vault.calm = true;
+  draw(it);
+  const straight = setUp({ calm: true });
+  straight.wait(9);
+  draw(straight);
+  draw(straight);
+  straight.wait(9);
+  draw(straight);
+  it.wait(9);
+  draw(it);
+  assert.equal(fingerprint(it.picture), fingerprint(straight.picture));
+});

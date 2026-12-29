@@ -57,7 +57,7 @@ export function drawCoin(picture, x, y, radius = 3) {
 const COIN_WIDTH = 9;
 const COIN_STEP = 6;
 
-/** A pile of gold coins standing on (x, y). It gets bigger with every token sold. */
+/** A pile of gold coins standing on (x, y). The more tokens were sold, the bigger it is. */
 export function drawCoinPile(picture, x, y, tokens) {
   const rows = 3 + Math.ceil(tokens / 6);
   castShadow(picture, x, y + 1, rows * 5 + 12, 9);

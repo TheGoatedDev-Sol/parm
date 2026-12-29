@@ -60,6 +60,9 @@ export function createVault({ sound, newGame = newGameFromBatch, calm = false })
   let stop = PLAY;
   let from = PLAY;
   let walkedAt = -Infinity;
+  // When this stop came into view, and the one before it, which keeps its own time while it slides away.
+  let arrivedAt = -Infinity;
+  let cameFromAt = -Infinity;
   let bench = { game: newGame(), spot: null, at: -Infinity };
   let story = { step: 0, at: 0 };
   let wheelId = 37;
@@ -166,24 +169,25 @@ export function createVault({ sound, newGame = newGameFromBatch, calm = false })
 
   function drawStop(picture, view, which, away, now, hovered) {
     const seconds = vault.calm ? 0 : now;
+    const since = which === stop ? arrivedAt : cameFromAt;
     if (which === PLAY) {
       const state = { ...bench, since: vault.calm ? Infinity : now - bench.at };
       drawBench(picture, state, view, hovered, Math.round(away * view.height * 0.75));
     } else if (which === WATCH) {
       drawTheatre(picture, { playing: curtain.playing, open: ease(curtainAt(now)), seconds }, view, hovered, away);
     } else if (which === HOW) {
-      const shown = vault.calm ? STILL_MOMENTS[story.step] : Math.max(0, now - Math.max(story.at, walkedAt + WALK.arrive[0]));
+      const shown = vault.calm ? STILL_MOMENTS[story.step] : Math.max(0, now - Math.max(story.at, since));
       drawStory(picture, { step: story.step, seconds: shown }, view, hovered, away);
     } else if (which === WHEELS) {
       drawCabinet(picture, { id: wheelId }, view, hovered, away);
     } else {
-      drawPrices(picture, { seconds: vault.calm ? Infinity : Math.max(0, now - walkedAt - WALK.arrive[0]) }, view, hovered, away);
+      drawPrices(picture, { seconds: vault.calm ? Infinity : Math.max(0, now - since) }, view, hovered, away);
     }
   }
 
   function drawInside(picture, view, now, { hovered, mouse }) {
     const eye = eyeFor(view);
-    sway += ((vault.calm ? 0 : mouse) - sway) * 0.12;
+    sway = vault.calm ? 0 : sway + (mouse - sway) * 0.12;
     eye.x = Math.round(view.width / 2 - sway * SWAY);
     let shown = stop;
     let away = 0;
@@ -259,6 +263,7 @@ export function createVault({ sound, newGame = newGameFromBatch, calm = false })
       enteredAt = quickly ? -Infinity : now;
       stop = PLAY;
       walkedAt = -Infinity;
+      arrivedAt = -Infinity;
       wantsFade = true;
       changes++;
       if (quickly) return;
@@ -281,6 +286,8 @@ export function createVault({ sound, newGame = newGameFromBatch, calm = false })
       from = stop;
       stop = next;
       walkedAt = now;
+      cameFromAt = arrivedAt;
+      arrivedAt = now + WALK.arrive[0];
       if (vault.calm) wantsFade = true;
       else sound.steps(4);
       changes++;

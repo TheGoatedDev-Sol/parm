@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DAIRY, TESTED_ON, TOTALS, WHEELS, findWheel, newGameFromBatch } from "../site/js/batch.js";
+import { TESTED_ON, TOTALS, WHEELS, findWheel, newGameFromBatch } from "../site/js/batch.js";
 import { SPOTS, WHEEL_KG } from "../site/js/rules.js";
 
 const passed = WHEELS.filter((wheel) => wheel.passed);
@@ -131,7 +131,7 @@ test("the lowest and highest random numbers still make a valid game", () => {
   assert.equal(newGameFromBatch().step, "pick");
 });
 
-test("the batch is locked and clearly named as an example", () => {
+test("the batch is locked, so a wheel's record can't change", () => {
   const assertLocked = (value) => {
     if (value === null || typeof value !== "object") return;
     assert.ok(Object.isFrozen(value));
@@ -139,5 +139,4 @@ test("the batch is locked and clearly named as an example", () => {
   };
   assertLocked(WHEELS);
   assertLocked(TOTALS);
-  assert.equal(DAIRY, "Example Dairy");
 });

@@ -7,7 +7,6 @@
 
 import { WHEEL_KG, newGame } from "./rules.js";
 
-export const DAIRY = "Example Dairy";
 export const TESTED_ON = "2026-12-15";
 
 const WHEELS_TAPPED = 103;

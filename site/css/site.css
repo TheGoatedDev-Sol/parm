@@ -128,8 +128,9 @@ video {
   }
 }
 
+/* Shown at once when a keyboard gets there early. Stopping the animation would start it again later. */
 .drawn .title > :focus-visible {
-  animation: none;
+  opacity: 1 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -251,6 +252,12 @@ a {
 input.control {
   appearance: none;
   touch-action: none;
+}
+
+/* There are words right above it, so its ring stays inside. */
+input.control:focus-visible {
+  outline-offset: calc(-1 * var(--pixel));
+  box-shadow: none;
 }
 
 input.control::-webkit-slider-runnable-track {
