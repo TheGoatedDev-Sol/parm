@@ -32,6 +32,22 @@ test("every file the page uses exists and has a relative path", () => {
   }
 });
 
+test("every script the page needs is loaded up front", () => {
+  const listed = [...page.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((match) => match[1]);
+  const needed = new Set();
+  const follow = (path) => {
+    for (const [, name] of read(path).matchAll(/from "\.\/([^"]+)"/g)) {
+      const file = `site/js/${name}`;
+      if (!needed.has(file)) {
+        needed.add(file);
+        follow(file);
+      }
+    }
+  };
+  follow("site/js/main.js");
+  assert.deepEqual(listed.sort(), [...needed].sort());
+});
+
 test("the page can only load its own files, and has no inline code", () => {
   const policy = page.match(/Content-Security-Policy" content="([^"]+)"/)[1];
   assert.match(policy, /default-src 'none'/);
