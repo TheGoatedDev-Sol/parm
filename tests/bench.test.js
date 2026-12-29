@@ -125,6 +125,21 @@ test("the verdict never tells you off for a wheel you judged right", () => {
   assert.match(heads[2], /found/);
 });
 
+test("only the first and last month are given as Milan prices, the rest as estimates", () => {
+  for (let month = rules.FIRST_MONTH; month <= rules.LAST_MONTH; month++) {
+    const game = rules.setMonth(rules.takeShare(share), month);
+    const published = month === rules.FIRST_MONTH || month === rules.LAST_MONTH;
+    for (const size of SIZES) {
+      const view = divide(...size);
+      const words = benchLines({ game, spot: null }, view).map(({ text }) => text).join(" ");
+      assert.match(words, published ? /Example price, Milan/ : /Estimate between two Milan prices/);
+      assert.ok(benchLines({ game, spot: null }, view).every(({ text }) => textWidth(text) <= view.width - 4), `${month} on ${size}`);
+    }
+    const sold = benchWords({ game: rules.sellShare(game), spot: null }).join(" ");
+    assert.match(sold, published ? /Example, not a forecast/ : /Estimate, not a forecast/);
+  }
+});
+
 test("every price comes with a warning that prices can fall", () => {
   for (const [name, state] of Object.entries(STATES)) {
     const words = benchWords(state).join(" ");
@@ -173,6 +188,6 @@ test("every step looks the way it did when it was approved", () => {
     }
     return all.digest("hex").slice(0, 16);
   });
-  assert.equal(prints[0], "23524e14cd3db67e");
-  assert.equal(prints[1], "e5f1c56922439762");
+  assert.equal(prints[0], "097d336ac1ed0046");
+  assert.equal(prints[1], "125f3d0d446c8b26");
 });

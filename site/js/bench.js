@@ -24,7 +24,11 @@ const LINE_HEIGHT = 11;
 const HIT = { from: 0.08, to: 0.6 };
 const TOKENS_POP_UP = 0.8;
 const PRICE_NOTE = "Example price, Milan, Nov 2026. Prices can fall.";
+const ESTIMATE_NOTE = "Estimate between two Milan prices. Prices can fall.";
 const SLIDER_ENDS = 8;
+
+// Only the first and the last month have a published price.
+const isEstimate = (month) => month > FIRST_MONTH && month < LAST_MONTH;
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -75,18 +79,18 @@ export function benchWords({ game, spot }) {
   if (step === "verdict") return verdictWords(game);
   if (step === "share") return [`${WHEEL_KG} kg is now ${WHEEL_KG} tokens.`, "1 token = 1 kg of this wheel."];
   const { paidCents, worthCents } = shareValue(game);
-  if (step === "age") return [`${month} months old`, `Your ${kg} kg: ${formatEuros(worthCents)}`, PRICE_NOTE];
+  if (step === "age") return [`${month} months old`, `Your ${kg} kg: ${formatEuros(worthCents)}`, isEstimate(month) ? ESTIMATE_NOTE : PRICE_NOTE];
   if (game.outcome === "cash") {
     return [
       `${plural(kg, "token")} sold at ${month} months.`,
       `You paid ${formatEuros(paidCents)} and got ${formatEuros(worthCents)}.`,
-      "Example prices, no fees. Prices can fall.",
+      isEstimate(month) ? "Estimate, not a forecast. Prices can fall." : "Example, not a forecast. Prices can fall.",
     ];
   }
   return [
     `${kg} kg of parmesan is yours.`,
     `You paid ${formatEuros(paidCents)}. Now it sells for ${formatEuros(worthCents)}.`,
-    "Only in this demo. Prices can fall.",
+    "Demo only, not a forecast. Prices can fall.",
   ];
 }
 
@@ -162,7 +166,7 @@ function sliderControls({ game }, { panel }, view) {
   const claim = { id: "claim", label: early ? "Cheese at 24 months" : "Claim cheese", short: early ? "Cheese at 24" : "Claim cheese", disabled: early };
   const row = tall ? { y: buttonY + (short ? 0 : 2), width: wide, height: 24 } : { y: buttonY, width: 98, height: 13 };
   return [
-    { ...slider, label: "Age of the cheese", min: FIRST_MONTH, max: LAST_MONTH, value: month, text: `${month} months, example price ${price} per kg` },
+    { ...slider, label: "Age of the cheese", min: FIRST_MONTH, max: LAST_MONTH, value: month, text: `${month} months, ${isEstimate(month) ? "estimated" : "example"} price ${price} per kg` },
     { ...sell, x: middle - 4 - row.width, ...row },
     { ...claim, x: middle + 4, ...row },
   ];
