@@ -10,7 +10,8 @@ const ROCK = ramp("#0f0a22", "#1f1540", "#34255e", "#4e3b7c", "#6d5a9a", "#9584b
 const SPILLED_LIGHT = rgb("#ffcf7a");
 const SNOW_SHADE = rgb("#c3b5ec");
 
-const SNOW_DEPTH = 30;
+// Deeper than the doorstep, so the wall always stands in snow.
+const SNOW_DEPTH = 34;
 const DOORSTEP = 24;
 const FULLY_OPEN = 1.92;
 const FIRST_STEPS = 1.2;
