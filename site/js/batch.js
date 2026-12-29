@@ -22,7 +22,8 @@ const decemberDate = (year, day) => `${year}-12-${String(day).padStart(2, "0")}`
 
 /**
  * Weight on the day of the hammer test, from 40.4 to 42.0 kg in steps of 0.1.
- * It is never under 40 kg, because each token has to be backed by 1 kg of cheese.
+ * It is never under 40 kg, so each token is backed by 1 kg of cheese on that day.
+ * Cheese loses weight as it ages, so this says nothing about month 24.
  */
 const weightInGrams = (id) => 40_400 + ((id * 7) % 17) * 100;
 

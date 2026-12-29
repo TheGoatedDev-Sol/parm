@@ -17,7 +17,8 @@ export const LAST_MONTH = 24;
 export const WHEEL_KG = 40;
 export const SPOTS = Object.freeze(["left", "middle", "right"]);
 
-// Milan wholesale, late November 2026, without VAT. See docs/SOURCES.md.
+// Milan wholesale, week of 30 November 2026, without VAT. See docs/SOURCES.md.
+// Both are from the same week, so the gap is not a forecast of what a wheel will gain.
 const CENTS_PER_KG_FIRST = 1560;
 const CENTS_PER_KG_LAST = 1893;
 const STARTING_KG = 5;
@@ -25,7 +26,7 @@ const STARTING_KG = 5;
 const isWholeBetween = (value, low, high) =>
   Number.isInteger(value) && value >= low && value <= high;
 
-/** Example price of 1 kg. Only months 12 and 24 are real prices, the rest are estimates. */
+/** Example price of 1 kg. Only months 12 and 24 are published prices, the rest are estimates. */
 export function centsPerKg(month) {
   if (!isWholeBetween(month, FIRST_MONTH, LAST_MONTH)) {
     throw new RangeError(`Month must be a whole number from ${FIRST_MONTH} to ${LAST_MONTH}`);
@@ -138,7 +139,10 @@ export function claimCheese(game) {
   return update(game, { step: "finish", outcome: "cheese" });
 }
 
-/** What the player's share cost, and what it is worth at the current month. */
+/**
+ * What the player's share cost, and what cheese of its current age sells for at the
+ * same example prices. Costs are not included, so show it as an example, never a promise.
+ */
 export function shareValue(game) {
   if (game.kg === null) return null;
   const paidCents = game.kg * centsPerKg(FIRST_MONTH);

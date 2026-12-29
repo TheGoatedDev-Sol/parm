@@ -26,7 +26,7 @@ Each batch is its own token with a fixed supply, so one dairy's problem doesn't 
 
 ## Example numbers
 
-Based on 100 wheels of about 40 kg and Milan wholesale prices from late November 2026.
+Based on 100 wheels of about 40 kg and Milan wholesale prices from the week of 30 November 2026.
 
 | | 12 months | 24 months |
 |---|---|---|
@@ -58,13 +58,15 @@ These need real answers before anyone builds this for real.
    beat that, for example by letting the dairy keep a share of the 24-month price.
 3. **Trust.** Someone has to prove the wheels exist, are stored well and aren't pledged twice. That
    means an independent warehouse and regular checks, not just a token.
-4. **Law.** Tokens bought in the hope of a profit may count as securities. This needs a lawyer in
+4. **Weight loss.** Cheese loses weight as it dries. A wheel that backs 40 tokens at month 12 may not have
+   40 kg left at month 24. A real batch would need fewer tokens per wheel, or some spare cheese.
+5. **Law.** Tokens bought in the hope of a profit may count as securities. This needs a lawyer in
    every country where it is offered.
-5. **Price risk.** Parmesan prices can fall, and holders could lose money.
-6. **Claiming cheese.** Shipping 1 kg of food across borders is slow and expensive. Local pickup or
+6. **Price risk.** Parmesan prices can fall, and holders could lose money.
+7. **Claiming cheese.** Shipping 1 kg of food across borders is slow and expensive. Local pickup or
    a minimum claim size may be needed.
-7. **Thin trading.** 4,000 tokens is a small market, so selling early could mean a poor price.
-8. **The name.** "Parmigiano Reggiano" and "Parmesan" are protected in the EU. Check that before
+8. **Thin trading.** 4,000 tokens is a small market, so selling early could mean a poor price.
+9. **The name.** "Parmigiano Reggiano" and "Parmesan" are protected in the EU. Check that before
    using PARM as a product name there.
 
 ## After parmesan

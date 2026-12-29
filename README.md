@@ -16,7 +16,7 @@ It started as an entry for Meteora's #Shipmas "Tokenize Everything" ideathon in 
 ## The idea in 30 seconds
 
 - An Italian bank, Credem, reportedly holds about 500,000 parmesan wheels as loan collateral.
-- It works because parmesan usually sells for more as it ages. In late November 2026, Milan
+- It works because parmesan usually sells for more as it ages. In the week of 30 November 2026, Milan
   wholesale prices were about €15.60/kg at 12 months and €18.93/kg at 24 months.
 - Today that deal is between dairies and their bank. PARM asks what happens if anyone can join in.
 
