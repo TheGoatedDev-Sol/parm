@@ -32,6 +32,17 @@ test("every file the page uses exists and has a relative path", () => {
   }
 });
 
+test("a shared link shows a picture that exists, at the size the page says", () => {
+  const tag = (name) => page.match(new RegExp(`(?:property|name)="${name}" content="([^"]+)"`))[1];
+  assert.equal(tag("twitter:card"), "summary_large_image");
+  const site = tag("og:url");
+  assert.match(site, /^https:\/\/.+\/$/);
+  assert.ok(tag("og:image").startsWith(site));
+  const picture = readFileSync(new URL(tag("og:image").slice(site.length), root));
+  assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)], [Number(tag("og:image:width")), Number(tag("og:image:height"))]);
+  assert.match(tag("og:description"), /no token to buy/);
+});
+
 test("every link within the page leads somewhere", () => {
   const targets = [...page.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
   assert.ok(targets.length > 0);
