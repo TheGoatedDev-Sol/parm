@@ -69,7 +69,9 @@ test("a crack shows at its own spot, and never outside the wheel", () => {
 
 test("cracking one wheel doesn't crack the next one drawn", () => {
   const clean = Uint32Array.from(wheelPicture(LARGE, 12).pixels);
-  drawCrack(createPicture(140, 90), 70, 25, LARGE, "left");
+  const picture = createPicture(140, 90);
+  drawWheel(picture, 70, 25, LARGE, 12);
+  drawCrack(picture, 70, 25, LARGE, "left");
   assert.deepEqual(wheelPicture(LARGE, 12).pixels, clean);
 });
 

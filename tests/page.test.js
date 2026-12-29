@@ -24,12 +24,18 @@ test("the page says there is nothing to buy, and that prices can fall", () => {
 
 test("every file the page uses exists and has a relative path", () => {
   const paths = [...page.matchAll(/(?:src|href|poster)="([^"]+)"/g)].map((match) => match[1]);
-  const local = paths.filter((path) => !path.startsWith("https://"));
+  const local = paths.filter((path) => !/^(https:\/\/|#)/.test(path));
   assert.ok(local.length > 0);
   for (const path of local) {
     assert.doesNotMatch(path, /^(\/|[a-z]+:)/i, `${path} would break once the site is in a subfolder`);
     assert.ok(existsSync(new URL(path, root)), `${path} is missing`);
   }
+});
+
+test("every link within the page leads somewhere", () => {
+  const targets = [...page.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(targets.length > 0);
+  for (const target of targets) assert.ok(page.includes(` id="${target}"`), `#${target} is missing`);
 });
 
 test("every script the page needs is loaded up front", () => {

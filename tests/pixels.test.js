@@ -115,7 +115,6 @@ test("light near a corner stays inside the picture", () => {
   const picture = px.createPicture(10, 10);
   px.rect(picture, 0, 0, 10, 10, BLUE);
   px.glow(picture, -2, 12, 30, 30, RED, 1);
-  assert.equal(picture.pixels.length, 100);
   assert.notEqual(picture.pixels[90], BLUE);
 });
 

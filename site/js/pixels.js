@@ -1,4 +1,4 @@
-// Draws shapes into a plain grid of colours. Nothing here smooths an edge, so the art stays sharp
+// Draws shapes into a plain grid of colors. Nothing here smooths an edge, so the art stays sharp
 // at any size, and it can be tested without a browser.
 //
 // A picture is { width, height, pixels }. Each pixel is one number, and 0 means see-through.
@@ -16,7 +16,7 @@ export function ease(t) {
 // The dither pattern: 16 thresholds from 0 up to just under 1, repeating every 4 pixels.
 export const threshold = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
 
-// Canvas pixels are stored as alpha, blue, green, red.
+// The canvas reads red, green, blue, alpha. As one number that runs backwards, with red last.
 const pack = (red, green, blue) => ((255 << 24) | (blue << 16) | (green << 8) | red) >>> 0;
 
 export function rgb(hex) {
