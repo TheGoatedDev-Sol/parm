@@ -1,0 +1,16 @@
+{
+  "name": "parm-devnet-launch",
+  "private": true,
+  "type": "module",
+  "description": "Launches a PARM test token on Solana devnet through Meteora's Dynamic Bonding Curve",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test batch.check.js"
+  },
+  "dependencies": {
+    "@meteora-ag/dynamic-bonding-curve-sdk": "3.0.1",
+    "@solana/kit": "8.7.0"
+  }
+}
