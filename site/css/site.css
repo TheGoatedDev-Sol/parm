@@ -12,12 +12,41 @@
 }
 
 body {
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
+  margin: 0;
   background: var(--night);
   color: var(--snow);
   font: 1.0625rem/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+main,
+footer {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+}
+
+.opening {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 1.5rem 1.25rem;
+  overflow: hidden;
+  text-align: center;
+}
+
+.opening > * {
+  position: relative;
+}
+
+.opening canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
 }
 
 a {
