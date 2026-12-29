@@ -1,14 +1,19 @@
-import { rgb, shadeDown } from "./pixels.js";
+import { createNight } from "./scenery.js";
 import { createStage } from "./stage.js";
-
-const NIGHT = ["#0a0714", "#150b2e", "#25124e", "#3a1b70", "#54288a", "#7a3a98"].map(rgb);
 
 const opening = document.querySelector(".opening");
 const stage = createStage(opening, opening.querySelector("canvas"));
+const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let night;
 
-function frame() {
-  if (stage.fit()) {
-    shadeDown(stage.picture, NIGHT);
+function frame(now) {
+  const resized = stage.fit();
+  if (resized) night = createNight(stage.picture.width, stage.picture.height);
+  if (resized || !lessMotion.matches) {
+    const time = lessMotion.matches ? 0 : now / 1000;
+    night.drawSky(stage.picture, time);
+    night.drawLand(stage.picture, time);
+    night.drawSnow(stage.picture, time);
     stage.show();
   }
   requestAnimationFrame(frame);
