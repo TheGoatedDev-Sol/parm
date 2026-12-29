@@ -52,3 +52,10 @@ test("the launch script only knows devnet", () => {
   assert.deepEqual(script.match(/https:\/\/api\.[a-z.-]+/g), ["https://api.devnet.solana.com"]);
   assert.doesNotMatch(script, /mainnet-beta/);
 });
+
+test("the published text matches the token, and says it's worth nothing", () => {
+  const published = JSON.parse(readFileSync(new URL("token.json", import.meta.url), "utf8"));
+  assert.equal(published.name, TOKEN.name);
+  assert.equal(published.symbol, TOKEN.symbol);
+  assert.match(published.description, /worth nothing, no cheese stands behind it, and it isn't for sale/);
+});
