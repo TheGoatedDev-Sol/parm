@@ -1,9 +1,8 @@
 :root {
   color-scheme: dark;
 
-  /* The size of one art pixel, and how deep the snow is drawn. The script sets the real values. */
+  /* The size of one art pixel. The script sets the real value. */
   --pixel: 4px;
-  --snow-depth: 7.5rem;
 
   --ink: #0d0b16;
   --night: #150b2e;
@@ -128,13 +127,14 @@ main {
   text-wrap: balance;
 }
 
+/* The snow is drawn as deep as this box. The top padding keeps the words below its rolling surface. */
 .notice {
   position: relative;
   display: grid;
   align-content: center;
-  min-height: var(--snow-depth);
+  min-height: calc(30 * var(--pixel));
   margin: 0;
-  padding: 0 1rem calc(2 * var(--pixel));
+  padding: calc(7 * var(--pixel)) 1rem calc(5 * var(--pixel));
   font-size: clamp(0.75rem, 3.9vw, max(1.0625rem, 4.25 * var(--pixel)));
   line-height: 1.4;
 }

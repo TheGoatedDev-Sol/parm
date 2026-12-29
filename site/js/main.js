@@ -9,6 +9,7 @@ const page = document.documentElement;
 const cards = document.querySelectorAll(".card");
 const header = document.querySelector(".opening");
 const heading = header.querySelector("h1");
+const notice = header.querySelector(".notice");
 const video = document.querySelector("video");
 const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const stage = createStage(header, header.querySelector("canvas"));
@@ -38,9 +39,8 @@ function frame(now) {
   const resized = stage.fit();
   if (resized) {
     const { width, height } = stage.picture;
-    night = createNight(width, height);
     page.style.setProperty("--pixel", `${stage.pixelSize}px`);
-    page.style.setProperty("--snow-depth", `${(height - night.ground) * stage.pixelSize}px`);
+    night = createNight(width, height, Math.ceil(notice.offsetHeight / stage.pixelSize));
     coverWithSnow(cards, stage.pixelSize);
   }
   const due = !lessMotion.matches && now - lastFrame >= FRAME_MS - 1;

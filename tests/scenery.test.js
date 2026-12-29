@@ -5,13 +5,14 @@ import { test } from "node:test";
 import { createPicture, rgb } from "../site/js/pixels.js";
 import { createNight } from "../site/js/scenery.js";
 
+const DEPTH = 34;
 const SIZES = [[320, 180], [360, 225], [455, 216], [640, 180], [195, 422], [180, 320], [240, 225]];
 
-function paint(width, height, layers, time = 0) {
+function paint(width, height, layers, time = 0, depth = DEPTH) {
   const picture = createPicture(width, height);
-  const night = createNight(width, height);
+  const night = createNight(width, height, depth);
   for (const layer of layers) night[layer](picture, time);
-  return { picture, night };
+  return { picture };
 }
 const differences = (a, b) => a.pixels.reduce((count, color, i) => count + (color !== b.pixels[i] ? 1 : 0), 0);
 
@@ -24,11 +25,21 @@ test("the night covers the whole picture at every size", () => {
 
 test("the land reaches from edge to edge and leaves the sky open", () => {
   for (const [width, height] of SIZES) {
-    const { picture, night } = paint(width, height, ["drawLand"]);
+    const { picture } = paint(width, height, ["drawLand"]);
     const row = (y) => picture.pixels.slice(y * width, (y + 1) * width);
-    assert.ok(row(night.ground + 6).every((color) => color !== 0), `${width}x${height} has a gap in the snow`);
+    assert.ok(row(height - DEPTH + 6).every((color) => color !== 0), `${width}x${height} has a gap in the snow`);
     assert.ok(row(20).every((color) => color === 0));
-    assert.ok(night.ground > height * 0.75 && night.ground < height - 20);
+  }
+});
+
+test("words 7 pixels below the snow line always have snow behind them", () => {
+  const snow = ["#ddd4f7", "#c3b5ec"].map(rgb);
+  for (const depth of [30, 37, 60]) {
+    const { pixels } = paint(480, 220, ["drawLand"], 0, depth).picture;
+    for (let y = 220 - depth + 7; y < 220 - 5; y++) {
+      const behindWords = pixels.slice(y * 480 + 90, y * 480 + 390);
+      assert.ok(behindWords.every((color) => snow.includes(color)), `row ${y} with depth ${depth}`);
+    }
   }
 });
 
@@ -70,5 +81,5 @@ test("the night art hasn't changed by accident", () => {
     const { picture } = paint(width, height, ["drawSky", "drawLand", "drawSnow"], 20);
     return createHash("sha256").update(picture.pixels).digest("hex").slice(0, 16);
   });
-  assert.deepEqual(prints, ["f8a92441b4808a6f", "6bff0eed6fb1f825"]);
+  assert.deepEqual(prints, ["c75d2b4be22da872", "741cdc8a642fcc95"]);
 });

@@ -1,5 +1,5 @@
 // The snowy night outside the vault. It comes in layers, so other things can be drawn in between.
-// Everything is placed outwards from the middle, so a wider screen shows more, never a stretched view.
+// Hills and ground are laid out from the middle, so a wider screen shows more instead of stretching.
 
 import { createPicture, dot, line, polygon, rect, rgb, seeded, shadeDown, stamp } from "./pixels.js";
 
@@ -15,8 +15,6 @@ const LIGHTS = ["#ff5fa2", "#ffd34d", "#6fe0ff", "#ff9a3c"].map(rgb);
 const PAGE = rgb("#150b2e");
 
 const NARROW = 250;
-// Narrow screens get deeper snow, because the words on it need more lines.
-const groundDepth = (width) => (width < NARROW ? 40 : 30);
 
 // Like %, but it keeps counting the same way below zero.
 const wrap = (value, size) => ((value % size) + size) % size;
@@ -92,8 +90,9 @@ const treePlaces = (width) =>
     ? [[13, 7, 30], [width - 15, 8, 34]]
     : [[16, 8, 34], [40, 9, 24], [width - 44, 9, 26], [width - 18, 8, 36]];
 
-export function createNight(width, height) {
-  const ground = height - groundDepth(width);
+// `depth` is how deep the snow is, in art pixels. The snow's surface rolls up to 5 above or below that.
+export function createNight(width, height, depth) {
+  const ground = height - depth;
   const next = seeded(4);
 
   const sky = createPicture(width, height);
@@ -120,8 +119,6 @@ export function createNight(width, height) {
   }));
 
   return {
-    ground,
-
     drawSky(picture, time) {
       picture.pixels.set(sky.pixels);
       stars.forEach(({ x, y, size, color }, i) => {
