@@ -51,7 +51,7 @@ The full version, including what could go wrong, is in [docs/CONCEPT.md](docs/CO
 | [`docs/SITE_PLAN.md`](docs/SITE_PLAN.md) | Plan for the interactive demo |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | Where every fact comes from, and how solid it is |
 | [`index.html`](index.html), [`site/`](site) | The demo site. Plain HTML, CSS and JavaScript, with no build step |
-| [`tests/`](tests) | Tests for the game rules, the sample batch and the page |
+| [`tests/`](tests) | Tests for the game rules, the sample batch, the art and the page |
 | [`media/`](media) | The pitch video and stills |
 | [`video/`](video) | The Python script that draws the video and makes its sound |
 

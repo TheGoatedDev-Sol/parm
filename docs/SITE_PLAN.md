@@ -1,7 +1,7 @@
 # Interactive demo: plan
 
-**Status: in progress.** The page text, game rules and sample batch data are in place. The art and the
-playable part are next. This is the plan for the last #Shipmas challenge, "Ship It".
+**Status: in progress.** The page text, game rules, sample batch data and opening screen are in place.
+The playable part is next. This is the plan for the last #Shipmas challenge, "Ship It".
 
 ## What the challenge asks for
 
