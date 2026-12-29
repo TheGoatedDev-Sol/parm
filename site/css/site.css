@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  --ink: #0d0b16;
   --night: #150b2e;
   --snow: #f6f2ff;
   --gold: #f7c548;
@@ -25,21 +26,18 @@ footer {
   padding: 1.5rem 1.25rem;
 }
 
+/* --pixel is the size of one art pixel and --snow-depth is how deep the snow is drawn.
+   The script sets the real values. */
 .opening {
+  --pixel: 4px;
+  --snow-depth: 7.5rem;
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 1.5rem 1.25rem;
   overflow: hidden;
   text-align: center;
-}
-
-.opening > * {
-  position: relative;
 }
 
 .opening canvas {
@@ -47,6 +45,104 @@ footer {
   top: 0;
   left: 0;
   image-rendering: pixelated;
+}
+
+.title {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+}
+
+.title h1 {
+  margin: 0;
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.title p {
+  margin: 0.75rem 0 1.25rem;
+  font-size: clamp(1.05rem, 4.6vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow:
+    -2px -2px var(--ink), 0 -2px var(--ink), 2px -2px var(--ink), -2px 0 var(--ink),
+    2px 0 var(--ink), -2px 2px var(--ink), 0 2px var(--ink), 2px 2px var(--ink), 0 4px var(--ink);
+  text-wrap: balance;
+}
+
+.notice {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: var(--snow-depth);
+  margin: 0;
+  padding: 0 1rem calc(2 * var(--pixel));
+  font-size: clamp(0.75rem, 3.9vw, 1.0625rem);
+  line-height: 1.4;
+}
+
+/* Once the art is running, the name is drawn on the canvas and the heading keeps its place. */
+.drawn h1 {
+  width: calc(161 * var(--pixel));
+  height: calc(40 * var(--pixel));
+  margin-top: calc(64 * var(--pixel));
+  overflow: hidden;
+  color: transparent;
+}
+
+.drawn .notice {
+  color: var(--ink);
+}
+
+.drawn .title > :not(h1) {
+  animation: appear 0.3s steps(4) 1.5s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawn .title > :not(h1) {
+    animation: none;
+  }
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6em 1.5em;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  box-shadow:
+    0 calc(-1 * var(--pixel)) var(--ink), 0 var(--pixel) var(--ink),
+    calc(-1 * var(--pixel)) 0 var(--ink), var(--pixel) 0 var(--ink),
+    inset 0 var(--pixel) #ffe08a, inset 0 calc(-1 * var(--pixel)) #c98516;
+}
+
+.button:hover {
+  background: #ffd76a;
+}
+
+.button:active {
+  box-shadow:
+    0 calc(-1 * var(--pixel)) var(--ink), 0 var(--pixel) var(--ink),
+    calc(-1 * var(--pixel)) 0 var(--ink), var(--pixel) 0 var(--ink),
+    inset 0 var(--pixel) #c98516;
+}
+
+.button:focus-visible {
+  outline-color: var(--snow);
+  outline-offset: calc(2 * var(--pixel));
 }
 
 a {

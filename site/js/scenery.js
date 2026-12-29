@@ -14,8 +14,9 @@ const TREE = { trunk: rgb("#5a3524"), light: rgb("#1f5a50"), dark: rgb("#184840"
 const LIGHTS = ["#ff5fa2", "#ffd34d", "#6fe0ff", "#ff9a3c"].map(rgb);
 const PAGE = rgb("#150b2e");
 
-const GROUND_DEPTH = 30;
 const NARROW = 250;
+// Narrow screens get deeper snow, because the words on it need more lines.
+const groundDepth = (width) => (width < NARROW ? 40 : 30);
 
 // Like %, but it keeps counting the same way below zero.
 const wrap = (value, size) => ((value % size) + size) % size;
@@ -92,7 +93,7 @@ const treePlaces = (width) =>
     : [[16, 8, 34], [40, 9, 24], [width - 44, 9, 26], [width - 18, 8, 36]];
 
 export function createNight(width, height) {
-  const ground = height - GROUND_DEPTH;
+  const ground = height - groundDepth(width);
   const next = seeded(4);
 
   const sky = createPicture(width, height);

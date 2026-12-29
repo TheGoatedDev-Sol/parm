@@ -70,5 +70,5 @@ test("the night art hasn't changed by accident", () => {
     const { picture } = paint(width, height, ["drawSky", "drawLand", "drawSnow"], 20);
     return createHash("sha256").update(picture.pixels).digest("hex").slice(0, 16);
   });
-  assert.deepEqual(prints, ["f8a92441b4808a6f", "e130f15cb45e3867"]);
+  assert.deepEqual(prints, ["f8a92441b4808a6f", "6bff0eed6fb1f825"]);
 });
