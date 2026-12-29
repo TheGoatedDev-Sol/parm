@@ -172,6 +172,19 @@ main {
   }
 }
 
+/* A phone on its side is short, and the notice still has to fit without scrolling. */
+@media (max-height: 30rem) {
+  .title p {
+    margin: 0.375rem 0 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  .title .button {
+    padding: 0.5em 1.25em;
+    font-size: 1rem;
+  }
+}
+
 /* High contrast mode replaces the colors and drops shadows, so the edges need real borders. */
 @media (forced-colors: active) {
   .drawn h1 {
