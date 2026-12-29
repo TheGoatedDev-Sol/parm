@@ -5,10 +5,10 @@ import { BRASS, GOLD, INK, WHITE, castShadow, fill, ramp, shade, speckle } from 
 import { ellipse, glow, mix, rect, rgb } from "./pixels.js";
 
 const PINK = ramp("#6b1250", "#b81f78", "#ff4fa0", "#ffa3cf");
-const TOKEN_FACE = { bright: rgb("#3a1b70"), dull: rgb("#24124a") };
+const TOKEN_FACE = { bright: rgb("#3a1b70"), dull: rgb("#1a0e36") };
 const TOKEN_CHEESE = {
   bright: [rgb("#fff0b4"), GOLD, rgb("#d98520")],
-  dull: [rgb("#d9b25c"), rgb("#b98334"), rgb("#8a5a24")],
+  dull: [rgb("#94703a"), rgb("#7a5426"), rgb("#573818")],
 };
 export const TOKEN_RADIUS = 7;
 
@@ -27,7 +27,7 @@ export function drawToken(picture, x, y, bright, sparkle = false) {
     const reach = Math.hypot(across, down);
     if (reach > r + 0.2) return null;
     if (reach <= r - 2) return TOKEN_FACE[look];
-    return shade(PINK, (bright ? 0.62 : 0.36) - ((across + down) / r) * 0.2, middleX + column, middleY + row);
+    return shade(PINK, (bright ? 0.7 : 0.14) - ((across + down) / r) * 0.2, middleX + column, middleY + row);
   });
   rect(picture, middleX, middleY - 1, 4, 1, top);
   rect(picture, middleX - 2, middleY, 6, 1, face);

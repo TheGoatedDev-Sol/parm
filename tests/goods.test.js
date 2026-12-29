@@ -91,5 +91,5 @@ test("the goods look the way they did when they were approved", () => {
     drawCoinPile(p, 50, 130, 12);
     drawWedges(p, 140, 120);
   });
-  assert.equal(fingerprint(picture), "ffeb0018ac0cc2d2");
+  assert.equal(fingerprint(picture), "d6314dec731010be");
 });
