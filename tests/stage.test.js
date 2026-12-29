@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createStage, fitPixels } from "../site/js/stage.js";
+import { createStage, fitPixels, fitVault } from "../site/js/stage.js";
 
 const SCREENS = [
   [1440, 900, 1], [1280, 720, 1], [1366, 650, 1], [1920, 1080, 1], [2560, 1440, 1], [1536, 730, 1.25], [1280, 640, 1.5],
@@ -43,6 +43,26 @@ test("a tiny or empty box doesn't break it", () => {
   assert.deepEqual(fitPixels(100, 50, 1), { width: 100, height: 50, pixelSize: 1 });
 });
 
+test("the vault gets the largest art pixels that still leave room for its words", () => {
+  assert.deepEqual(fitVault(1280, 720, 1), { width: 320, height: 180, pixelSize: 4 });
+  assert.deepEqual(fitVault(390, 844, 3), { width: 195, height: 422, pixelSize: 2 });
+});
+
+test("real screens all give the vault the room it needs", () => {
+  const screens = [
+    [1920, 1080, 1], [1366, 768, 1], [1440, 900, 2], [2560, 1440, 1], [3440, 1440, 1], [775, 842, 1], [700, 900, 1],
+    [390, 844, 3], [375, 667, 2], [320, 568, 2], [412, 915, 2.625], [360, 640, 3], [844, 390, 3], [667, 375, 2],
+    [768, 1024, 2], [1024, 1366, 2], [820, 1180, 2], [1280, 720, 1.25], [1536, 864, 1.25],
+  ];
+  for (const [boxWidth, boxHeight, ratio] of screens) {
+    const { width, height, pixelSize } = fitVault(boxWidth, boxHeight, ratio);
+    const where = `${width}x${height} on ${boxWidth}x${boxHeight}`;
+    assert.ok((width >= 183 && width < 300 && height >= 360) || (width >= 316 && height >= 176), where);
+    assert.ok(Number.isInteger(Math.round(pixelSize * ratio * 1e6) / 1e6), "art pixels must cover whole screen pixels");
+    assert.ok(width * pixelSize >= boxWidth - 1 && height * pixelSize >= boxHeight - 1, `${where} leaves a gap`);
+  }
+});
+
 // Just enough of a browser to run the stage.
 function fakeStage(context) {
   const box = { clientWidth: 1280, clientHeight: 720 };
@@ -73,6 +93,11 @@ test("the canvas follows its box, and only starts over when the size changes", (
   assert.equal(canvas.width, stage.picture.width);
   window.devicePixelRatio = 2;
   assert.equal(stage.fit(), true, "moving to a sharper screen should start over too");
+
+  const choose = () => ({ width: 40, height: 30, pixelSize: 2 });
+  assert.equal(stage.fit(choose), true, "a different way of fitting should start over too");
+  assert.equal(stage.fit(choose), false);
+  assert.deepEqual([canvas.width, stage.pixelSize], [40, 2]);
 });
 
 test("without a canvas the page is left as it is", () => {
